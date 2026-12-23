@@ -113,25 +113,47 @@
   <!-- ===================================================================== -->
   <section class="border-b border-[#262b36] bg-[#12141a]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 space-y-3">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="flex flex-col gap-3">
         <!-- Formulário: Adicionar Aluno -->
-        <form onsubmit="addStudent(event)" class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+        <form onsubmit="addStudent(event)" class="flex flex-wrap items-center gap-2">
           <input id="new-student-name" type="text" placeholder="Nome do aluno" required
-            class="flex-1 sm:w-52 px-3 py-2 rounded-xl bg-[#0f1115] border border-[#262b36] text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
+            class="flex-1 min-w-[160px] sm:max-w-[220px] px-3 py-2 rounded-xl bg-[#0f1115] border border-[#262b36] text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
           <input id="new-student-id" type="text" placeholder="ID / Passaporte"
             class="w-32 sm:w-36 px-3 py-2 rounded-xl bg-[#0f1115] border border-[#262b36] text-sm text-white font-mono placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
+
+          <!-- Caixa com todas as patentes -->
+          <select id="new-student-rank"
+            class="px-3 py-2 rounded-xl bg-[#0f1115] border border-[#262b36] text-xs sm:text-sm text-white focus:outline-none focus:border-tactical-accent transition">
+            <option value="">Selecione a patente...</option>
+            <option value="Recruta">Recruta</option>
+            <option value="Soldado">Soldado</option>
+            <option value="Cabo">Cabo</option>
+            <option value="3º Sargento">3º Sargento</option>
+            <option value="2º Sargento">2º Sargento</option>
+            <option value="1º Sargento">1º Sargento</option>
+            <option value="Subtenente">Subtenente</option>
+            <option value="2º Tenente">2º Tenente</option>
+            <option value="1º Tenente">1º Tenente</option>
+            <option value="Capitão">Capitão</option>
+            <option value="Major">Major</option>
+            <option value="Tenente-Coronel">Tenente-Coronel</option>
+            <option value="Coronel">Coronel</option>
+          </select>
+
           <button type="submit"
             class="px-4 py-2 rounded-xl bg-tactical-accent hover:bg-tactical-accentHover text-black text-xs sm:text-sm font-bold transition whitespace-nowrap">
             + Adicionar
           </button>
         </form>
 
-        <!-- Controles Globais: Avaliador, Nota de Corte e Discord -->
+        <!-- Controles Globais: Avaliador (Nome + Passaporte), Nota de Corte e Discord -->
         <div class="flex flex-wrap items-center gap-2">
-          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-tactical-panel border border-[#262b36]">
+          <div class="flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-tactical-panel border border-[#262b36]">
             <label for="input-evaluator" class="text-[11px] font-semibold uppercase tracking-wider text-tactical-muted whitespace-nowrap">Avaliador</label>
-            <input id="input-evaluator" type="text" placeholder="Seu nome" oninput="updateEvaluator(this.value)"
-              class="w-32 sm:w-36 px-2 py-0.5 rounded-lg bg-[#0f1115] border border-[#262b36] text-xs font-semibold text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
+            <input id="input-evaluator" type="text" placeholder="Nome" oninput="updateEvaluator(this.value)"
+              class="w-32 sm:w-40 px-2 py-0.5 rounded-lg bg-[#0f1115] border border-[#262b36] text-xs font-semibold text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
+            <input id="input-evaluator-id" type="text" placeholder="Passaporte" oninput="updateEvaluatorId(this.value)"
+              class="w-24 sm:w-28 px-2 py-0.5 rounded-lg bg-[#0f1115] border border-[#262b36] text-xs font-mono font-semibold text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
           </div>
 
           <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-tactical-panel border border-[#262b36]">
@@ -228,17 +250,19 @@
       currentTab: 'edital',
       minPct: 70,
       evaluator: '',
+      evaluatorId: '',
       activeStudentId: null,
       students: [],
       history: []
     };
 
-    function createStudent(name, idCode = '') {
+    function createStudent(name, idCode = '', rank = '') {
       const uid = 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       return {
         id: uid,
         name: name.trim(),
         code: (idCode || '').trim(),
+        rank: (rank || '').trim(),
         edital: {
           courses: [
             { name: 'Percurso 1', avg: '01:54', t1: '', t2: '' },
@@ -260,6 +284,18 @@
       };
     }
 
+    function formatStudentName(stu) {
+      const prefix = stu.rank ? `${stu.rank} ` : '';
+      return `${prefix}${stu.name}`;
+    }
+
+    function formatEvaluatorLabel(name, idCode) {
+      const n = (name || '').trim();
+      const c = (idCode || '').trim();
+      if (n && c) return `${n} (${c})`;
+      return n || (c ? `(${c})` : '');
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -269,6 +305,7 @@
             appState = Object.assign(appState, parsed);
             if (!Array.isArray(appState.students)) appState.students = [];
             if (!Array.isArray(appState.history)) appState.history = [];
+            if (typeof appState.evaluatorId !== 'string') appState.evaluatorId = '';
           }
         }
       } catch (e) {
@@ -505,16 +542,19 @@
       e.preventDefault();
       const nameEl = document.getElementById('new-student-name');
       const idEl = document.getElementById('new-student-id');
+      const rankEl = document.getElementById('new-student-rank');
       const name = nameEl.value.trim();
       if (!name) return;
-      const stu = createStudent(name, idEl.value.trim());
+      const rank = rankEl ? rankEl.value : '';
+      const stu = createStudent(name, idEl.value.trim(), rank);
       appState.students.push(stu);
       appState.activeStudentId = stu.id;
       nameEl.value = '';
       idEl.value = '';
+      if (rankEl) rankEl.value = '';
       saveState();
       renderAll();
-      showToast(`Aluno "${stu.name}" adicionado!`);
+      showToast(`Aluno "${formatStudentName(stu)}" adicionado!`);
     }
 
     function selectStudent(id) {
@@ -535,6 +575,11 @@
 
     function updateEvaluator(val) {
       appState.evaluator = val;
+      saveState();
+    }
+
+    function updateEvaluatorId(val) {
+      appState.evaluatorId = val;
       saveState();
     }
 
@@ -638,7 +683,8 @@
     // =========================================================================
     function buildDiscordSummaryText(stu, mode, r) {
       const statusTxt = r.approved ? 'APROVADO' : 'REPROVADO';
-      const studentLabel = stu.code ? `${stu.name} (${stu.code})` : stu.name;
+      const displayName = formatStudentName(stu);
+      const studentLabel = stu.code ? `${displayName} (${stu.code})` : displayName;
       const lines = [
         `${studentLabel} — ${formatPct(r.finalScore)} (${statusTxt})`,
         `• Rampas: ${r.okRamps}/${r.totalRamps} (${formatPct(r.rampPct)})`
@@ -658,8 +704,9 @@
       }
 
       lines.push(`• Aproveitamento Final: ${formatPct(r.finalScore)} — ${statusTxt}`);
-      if (appState.evaluator && appState.evaluator.trim()) {
-        lines.push(`• Avaliador: ${appState.evaluator.trim()}`);
+      const evalLabel = formatEvaluatorLabel(appState.evaluator, appState.evaluatorId);
+      if (evalLabel) {
+        lines.push(`• Avaliador: ${evalLabel}`);
       }
       return lines.join('\n');
     }
@@ -676,8 +723,10 @@
         date: new Date().toLocaleString('pt-BR'),
         mode,
         studentName: stu.name,
+        studentRank: stu.rank || '',
         studentCode: stu.code || '',
         evaluator: appState.evaluator || '',
+        evaluatorId: appState.evaluatorId || '',
         finalScore: r.finalScore,
         minPct: appState.minPct,
         approved: r.approved,
@@ -725,6 +774,8 @@
 
       const evalEl = document.getElementById('input-evaluator');
       if (evalEl && evalEl.value !== (appState.evaluator || '')) evalEl.value = appState.evaluator || '';
+      const evalIdEl = document.getElementById('input-evaluator-id');
+      if (evalIdEl && evalIdEl.value !== (appState.evaluatorId || '')) evalIdEl.value = appState.evaluatorId || '';
       const minEl = document.getElementById('input-min-pct');
       if (minEl && minEl.value !== String(appState.minPct)) minEl.value = appState.minPct;
 
@@ -737,7 +788,7 @@
           return `
             <div onclick="selectStudent('${s.id}')"
               class="cursor-pointer flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold shrink-0 transition ${active ? 'bg-tactical-accent/15 border-tactical-accent text-tactical-accent' : 'bg-tactical-panel border-tactical-border text-zinc-300 hover:border-zinc-500'}">
-              <span>${escapeHtml(s.name)}${s.code ? ` <span class="opacity-60 font-mono">#${escapeHtml(s.code)}</span>` : ''}</span>
+              <span>${escapeHtml(formatStudentName(s))}${s.code ? ` <span class="opacity-60 font-mono">#${escapeHtml(s.code)}</span>` : ''}</span>
               <button onclick="removeStudent('${s.id}', event)" class="text-zinc-500 hover:text-red-400 font-bold leading-none">&times;</button>
             </div>`;
         }).join('');
@@ -945,7 +996,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="space-y-1">
             <div class="flex items-center gap-2">
-              <h2 class="text-base sm:text-lg font-extrabold text-white">Avaliação Final — ${escapeHtml(stu.name)}</h2>
+              <h2 class="text-base sm:text-lg font-extrabold text-white">Avaliação Final — ${escapeHtml(formatStudentName(stu))}</h2>
               ${statusBadge}
             </div>
             <p class="text-xs text-zinc-400">
@@ -973,8 +1024,10 @@
         if (historyFilter !== 'all' && h.mode !== historyFilter) return false;
         if (!q) return true;
         return (h.studentName || '').toLowerCase().includes(q)
+          || (h.studentRank || '').toLowerCase().includes(q)
           || (h.studentCode || '').toLowerCase().includes(q)
-          || (h.evaluator || '').toLowerCase().includes(q);
+          || (h.evaluator || '').toLowerCase().includes(q)
+          || (h.evaluatorId || '').toLowerCase().includes(q);
       });
 
       container.innerHTML = `
@@ -982,7 +1035,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h2 class="text-base font-extrabold text-white uppercase tracking-wider">Histórico de Avaliações (${items.length})</h2>
             <div class="flex flex-wrap items-center gap-2">
-              <input type="text" placeholder="Buscar aluno, ID ou avaliador..." value="${escapeHtml(historySearch)}"
+              <input type="text" placeholder="Buscar aluno, patente, ID ou avaliador..." value="${escapeHtml(historySearch)}"
                 oninput="historySearch=this.value; renderAll();"
                 class="px-3 py-1.5 rounded-xl bg-tactical-panel border border-tactical-border text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent" />
               <select onchange="historyFilter=this.value; renderAll();"
@@ -995,14 +1048,17 @@
           </div>
           ${items.length === 0
             ? '<div class="tactical-panel rounded-2xl p-10 text-center text-sm text-zinc-500">Nenhuma avaliação registrada ainda.</div>'
-            : `<div class="space-y-3">${items.map(h => `
+            : `<div class="space-y-3">${items.map(h => {
+                const histStuName = h.studentRank ? `${h.studentRank} ${h.studentName}` : h.studentName;
+                const evalLabel = formatEvaluatorLabel(h.evaluator, h.evaluatorId);
+                return `
                 <div class="tactical-panel rounded-2xl p-4 space-y-2">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-2">
                       <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${h.mode === 'edital' ? 'bg-blue-500/20 text-blue-400' : 'bg-purple-500/20 text-purple-400'}">${h.mode}</span>
-                      <span class="text-sm font-bold text-white">${escapeHtml(h.studentName)}${h.studentCode ? ` (#${escapeHtml(h.studentCode)})` : ''}</span>
+                      <span class="text-sm font-bold text-white">${escapeHtml(histStuName)}${h.studentCode ? ` (#${escapeHtml(h.studentCode)})` : ''}</span>
                       <span class="text-xs font-mono font-bold ${h.approved ? 'text-green-400' : 'text-red-400'}">${formatPct(h.finalScore)} — ${h.approved ? 'APROVADO' : 'REPROVADO'}</span>
-                      ${h.evaluator ? `<span class="px-2 py-0.5 rounded bg-zinc-800 text-[10px] text-zinc-300">Avaliador: ${escapeHtml(h.evaluator)}</span>` : ''}
+                      ${evalLabel ? `<span class="px-2 py-0.5 rounded bg-zinc-800 text-[10px] text-zinc-300">Avaliador: ${escapeHtml(evalLabel)}</span>` : ''}
                     </div>
                     <span class="text-[11px] text-zinc-500">${escapeHtml(h.date)}</span>
                   </div>
@@ -1013,7 +1069,8 @@
                     <button onclick="deleteHistoryItem('${h.id}')"
                       class="px-3 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-[11px] font-bold text-red-400">Excluir</button>
                   </div>
-                </div>`).join('')}</div>`}
+                </div>`;
+              }).join('')}</div>`}
         </section>`;
     }
 
