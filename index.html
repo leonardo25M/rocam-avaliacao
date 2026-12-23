@@ -63,14 +63,13 @@
       border-color: rgba(250, 204, 21, 0.55) !important;
       background-color: rgba(250, 204, 21, 0.04) !important;
     }
+    input[type="number"] {
+      color-scheme: dark;
+    }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0f1115; }
     ::-webkit-scrollbar-thumb { background: #262b36; border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: #3b4252; }
-    /* Adapta as setas nativas dos inputs numéricos (Corte % e Bônus / min) para o tema escuro */
-    input[type="number"] {
-      color-scheme: dark;
-    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -87,10 +86,8 @@
             onerror="this.onerror=null;this.src='https://placehold.co/80x80/09090b/facc15?text=ROCAM';" />
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">ROCAM — Sistema de Avaliação</h1>
-          </div>
-          <p class="text-[11px] text-tactical-muted truncate">Edital ROCAM &amp; CSER ROCAM • Cálculo automático em tempo real</p>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">ROCAM — Sistema de Avaliação</h1>
+          <p class="text-[11px] text-tactical-muted truncate">Edital ROCAM & CSER ROCAM • Cálculo automático em tempo real</p>
         </div>
       </div>
 
@@ -108,7 +105,16 @@
           class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
           Histórico
         </button>
+        <button id="btn-sound-toggle" onclick="toggleSound()" title="Ativar/Desativar alerta sonoro"
+          class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-tactical-border bg-tactical-bg text-tactical-accent hover:bg-zinc-800 transition shrink-0 whitespace-nowrap">
+          🔊 ON
+        </button>
       </nav>
+    </div>
+
+    <!-- Barra de Progresso em Tempo Real -->
+    <div id="live-progress-wrap" class="w-full h-1.5 bg-[#0a0c10] overflow-hidden">
+      <div id="live-progress-bar" class="h-full bg-tactical-accent transition-all duration-300" style="width: 0%;"></div>
     </div>
   </header>
 
@@ -120,7 +126,7 @@
 
       <!-- Linha 1: Formulário de Adicionar Aluno -->
       <form onsubmit="addStudent(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-        <div class="sm:col-span-5 flex flex-col gap-1">
+        <div class="sm:col-span-4 flex flex-col gap-1">
           <label for="new-student-name" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Nome do Aluno</label>
           <input id="new-student-name" type="text" placeholder="Ex.: João Silva" required
             class="h-10 w-full px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
@@ -132,7 +138,13 @@
             class="h-10 w-full px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-sm text-white font-mono placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
         </div>
 
-        <div class="sm:col-span-3 flex flex-col gap-1">
+        <div class="sm:col-span-2 flex flex-col gap-1">
+          <label for="new-student-discord" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">ID Discord (opc.)</label>
+          <input id="new-student-discord" type="text" placeholder="Ex.: 1234567890"
+            class="h-10 w-full px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-sm text-white font-mono placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
+        </div>
+
+        <div class="sm:col-span-2 flex flex-col gap-1">
           <label for="new-student-rank" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Patente</label>
           <select id="new-student-rank"
             class="h-10 w-full px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-xs sm:text-sm text-white focus:outline-none focus:border-tactical-accent transition">
@@ -190,10 +202,22 @@
         </div>
       </div>
 
-      <!-- Linha 3: Chips de Alunos Ativos -->
-      <div class="flex items-center gap-2.5 pt-3 border-t border-[#262b36]/70">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 shrink-0">Alunos</span>
-        <div id="students-chips" class="flex items-center gap-2 overflow-x-auto py-0.5 min-h-[34px]"></div>
+      <!-- Linha 3: Chips de Alunos Ativos & Backup -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-[#262b36]/70">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 shrink-0">Alunos</span>
+          <div id="students-chips" class="flex items-center gap-2 overflow-x-auto py-0.5 min-h-[34px]"></div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="exportBackupJSON()"
+            class="px-2.5 py-1.5 rounded-lg bg-[#0f1115] hover:bg-zinc-800 border border-[#262b36] text-[11px] font-semibold text-zinc-300 transition whitespace-nowrap">
+            ⬇ Exportar Backup
+          </button>
+          <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-[#0f1115] hover:bg-zinc-800 border border-[#262b36] text-[11px] font-semibold text-zinc-300 transition whitespace-nowrap">
+            ⬆ Importar Backup
+            <input type="file" accept="application/json,.json" onchange="importBackupJSON(event)" class="hidden" />
+          </label>
+        </div>
       </div>
     </div>
   </section>
@@ -209,7 +233,7 @@
       <p class="text-sm text-tactical-muted">Adicione um aluno na barra superior para iniciar a avaliação.</p>
     </div>
 
-    <!-- Área Dinâmica: Perguntas, Percursos, Rampas, Acompanhamento e Histórico -->
+    <!-- Área Dinâmica: Perguntas (topo), Percursos, Rampas, Acompanhamento -->
     <div id="workspace-sections" class="space-y-6"></div>
 
     <!-- Card de Avaliação Final Detalhado -->
@@ -220,15 +244,15 @@
   <!-- Rodapé Discreto -->
   <footer class="border-t border-[#262b36] py-4 mt-4">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-zinc-500">
-      <span>ROCAM — Sistema de Avaliação (Edital &amp; CSER)</span>
-      <span>Salvamento automático local ativo (localStorage)</span>
+      <span>ROCAM — Sistema de Avaliação (Edital & CSER)</span>
+      <span>Atalho: <kbd class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-mono">Espaço</kbd> inicia/pausa o último cronômetro • Salvamento local ativo</span>
     </div>
   </footer>
 
   <!-- Toast de Notificação -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-tactical-panel border border-tactical-accent/40 text-xs sm:text-sm font-semibold text-white shadow-2xl"></div>
 
-  <!-- Modal de Edição de Nome (Lápis) -->
+  <!-- Modal de Edição de Nome (Lápis de Percurso/Rampa) -->
   <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
     <div class="w-full max-w-sm tactical-panel rounded-2xl p-5 space-y-4 tactical-glow">
       <div class="flex items-center justify-between gap-2">
@@ -251,55 +275,55 @@
     </div>
   </div>
 
-  <!-- Modal de Adicionar / Editar Pergunta (Edital & CSER) -->
-  <div id="question-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
-    <div class="w-full max-w-lg tactical-panel rounded-2xl p-5 space-y-4 tactical-glow my-auto">
+  <!-- Modal de Adicionar / Editar Pergunta -->
+  <div id="question-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg tactical-panel rounded-2xl p-5 space-y-4 tactical-glow">
       <div class="flex items-center justify-between gap-2">
-        <h3 id="q-modal-title" class="text-sm sm:text-base font-extrabold text-white">Editar Pergunta</h3>
-        <button onclick="closeQuestionModal()" class="text-zinc-400 hover:text-white text-xl leading-none">&times;</button>
+        <h3 id="question-modal-title" class="text-sm font-bold text-white">Editar Pergunta</h3>
+        <button onclick="closeQuestionModal()" class="text-zinc-400 hover:text-white text-lg leading-none">&times;</button>
       </div>
 
       <div class="space-y-3">
-        <div class="flex flex-col gap-1">
-          <label for="q-modal-text" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Enunciado da Pergunta</label>
-          <textarea id="q-modal-text" rows="3" placeholder="Digite o enunciado da pergunta..."
-            class="w-full px-3 py-2 rounded-xl bg-tactical-bg border border-tactical-border text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition resize-y"></textarea>
+        <div class="space-y-1">
+          <label for="qm-text" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Enunciado da Pergunta</label>
+          <textarea id="qm-text" rows="2" placeholder="Digite o enunciado da pergunta..."
+            class="w-full px-3 py-2 rounded-xl bg-tactical-bg border border-tactical-border text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition resize-y"></textarea>
         </div>
 
-        <!-- Campos do modo Edital (Discursiva + Gabarito Doutrinário) -->
-        <div id="q-modal-edital-fields" class="flex flex-col gap-1">
-          <label for="q-modal-answer" class="text-[10px] font-bold uppercase tracking-wider text-green-400">Gabarito Doutrinário</label>
-          <textarea id="q-modal-answer" rows="3" placeholder="Digite a resposta esperada (gabarito)..."
-            class="w-full px-3 py-2 rounded-xl bg-tactical-bg border border-green-500/30 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-green-400 transition resize-y"></textarea>
+        <div id="qm-edital-fields" class="space-y-1">
+          <label for="qm-answer" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Gabarito Doutrinário</label>
+          <textarea id="qm-answer" rows="3" placeholder="Digite a resposta esperada (gabarito)..."
+            class="w-full px-3 py-2 rounded-xl bg-tactical-bg border border-tactical-border text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition resize-y"></textarea>
         </div>
 
-        <!-- Campos do modo CSER (4 Alternativas + Gabarito Correto) -->
-        <div id="q-modal-cser-fields" class="hidden space-y-2.5">
+        <div id="qm-cser-fields" class="hidden space-y-2">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Alternativas (A, B, C, D)</div>
-          <div class="flex items-center gap-2">
-            <span class="w-6 text-center text-xs font-mono font-bold text-tactical-accent">A)</span>
-            <input id="q-modal-opt-0" type="text" placeholder="Alternativa A"
-              class="flex-1 px-3 py-2 rounded-xl bg-tactical-bg border border-tactical-border text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent" />
+          <div class="grid grid-cols-1 gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold font-mono text-tactical-accent w-5">A)</span>
+              <input id="qm-opt-0" type="text" placeholder="Alternativa A"
+                class="flex-1 px-3 py-1.5 rounded-lg bg-tactical-bg border border-tactical-border text-xs text-white focus:outline-none focus:border-tactical-accent" />
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold font-mono text-tactical-accent w-5">B)</span>
+              <input id="qm-opt-1" type="text" placeholder="Alternativa B"
+                class="flex-1 px-3 py-1.5 rounded-lg bg-tactical-bg border border-tactical-border text-xs text-white focus:outline-none focus:border-tactical-accent" />
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold font-mono text-tactical-accent w-5">C)</span>
+              <input id="qm-opt-2" type="text" placeholder="Alternativa C"
+                class="flex-1 px-3 py-1.5 rounded-lg bg-tactical-bg border border-tactical-border text-xs text-white focus:outline-none focus:border-tactical-accent" />
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold font-mono text-tactical-accent w-5">D)</span>
+              <input id="qm-opt-3" type="text" placeholder="Alternativa D"
+                class="flex-1 px-3 py-1.5 rounded-lg bg-tactical-bg border border-tactical-border text-xs text-white focus:outline-none focus:border-tactical-accent" />
+            </div>
           </div>
-          <div class="flex items-center gap-2">
-            <span class="w-6 text-center text-xs font-mono font-bold text-tactical-accent">B)</span>
-            <input id="q-modal-opt-1" type="text" placeholder="Alternativa B"
-              class="flex-1 px-3 py-2 rounded-xl bg-tactical-bg border border-tactical-border text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent" />
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="w-6 text-center text-xs font-mono font-bold text-tactical-accent">C)</span>
-            <input id="q-modal-opt-2" type="text" placeholder="Alternativa C"
-              class="flex-1 px-3 py-2 rounded-xl bg-tactical-bg border border-tactical-border text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent" />
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="w-6 text-center text-xs font-mono font-bold text-tactical-accent">D)</span>
-            <input id="q-modal-opt-3" type="text" placeholder="Alternativa D"
-              class="flex-1 px-3 py-2 rounded-xl bg-tactical-bg border border-tactical-border text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent" />
-          </div>
-          <div class="flex flex-col gap-1 pt-1">
-            <label for="q-modal-correct" class="text-[10px] font-bold uppercase tracking-wider text-green-400">Gabarito Correto</label>
-            <select id="q-modal-correct"
-              class="w-full px-3 py-2 rounded-xl bg-tactical-bg border border-green-500/30 text-xs sm:text-sm text-white focus:outline-none focus:border-green-400">
+          <div class="flex items-center gap-2 pt-1">
+            <label for="qm-correct" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Gabarito Correto</label>
+            <select id="qm-correct"
+              class="px-3 py-1.5 rounded-lg bg-tactical-bg border border-tactical-border text-xs text-green-400 font-bold focus:outline-none focus:border-tactical-accent">
               <option value="0">Alternativa A</option>
               <option value="1">Alternativa B</option>
               <option value="2">Alternativa C</option>
@@ -329,11 +353,15 @@
     const STORAGE_KEY = 'rocam_eval_state_v3';
     const runningTimers = {};
     let historyFilter = 'all';
+    let historySort = 'recent'; // 'recent' | 'highest' | 'lowest'
+    let historyTop5Only = false;
     let historySearch = '';
     let editModalCallback = null;
     let showQuestionsSection = true;
     let showQuestionsGabarito = true;
-    let questionModalCtx = null; // { mode, idx } (idx === -1 para adicionar nova)
+    let questionModalCtx = null; // { mode, idx }
+    let lastFocusedTimer = null; // { key, path }
+    const pursuitMinAlerted = {};
 
     const DEFAULT_CSER_RAMPS = [
       'Rampa 1', 'Rampa 2', 'Rampa 3', 'Rampa 4', 'Rampa 5',
@@ -341,7 +369,7 @@
       'Rampa 11', 'Rampa 12', 'Rampa 13', 'Rampa 14', 'Rampa 15'
     ];
 
-    const EDITAL_QUESTIONS = [
+    const DEFAULT_EDITAL_QUESTIONS = [
       {
         q: 'Qual é o brado oficial da ROCAM?',
         answer: '“ROCAM! Ágeis na rua, implacáveis no combate!”'
@@ -384,21 +412,16 @@
       }
     ];
 
-    const CSER_QUESTIONS = [
+    const DEFAULT_CSER_QUESTIONS = [
       {
         q: 'Qual é o percentual mínimo de aproveitamento geral exigido em todas as etapas do processo seletivo para aprovação no CSER?',
         options: ['75%', '80%', '85%', '90%'],
-        correctIdx: 1
+        correct: 1
       },
       {
         q: 'Quais são os únicos cargos autorizados a realizar a Avaliação de Consistência Operacional e aplicar bonificações, penalidades ou observações durante o CSER?',
-        options: [
-          'Qualquer Piloto Elite já formado',
-          'Gestor, Sub-Gestor e Supervisor',
-          'Comando Geral da PMC e Instrutor Auxiliar',
-          'Apenas o Gestor da ROCAM'
-        ],
-        correctIdx: 1
+        options: ['Qualquer Piloto Elite já formado', 'Gestor, Sub-Gestor e Supervisor', 'Comando Geral da PMC e Instrutor Auxiliar', 'Apenas o Gestor da ROCAM'],
+        correct: 1
       },
       {
         q: 'Sobre a hierarquia e autoridade do Piloto Elite dentro da unidade, assinale a alternativa CORRETA:',
@@ -408,7 +431,7 @@
           'O Piloto Elite pode aplicar punições disciplinares diretas a Pilotos Probatórios.',
           'O Piloto Elite responde apenas ao Gestor, sendo isento da hierarquia de supervisão.'
         ],
-        correctIdx: 1
+        correct: 1
       },
       {
         q: 'Durante um acompanhamento intenso, o rádio fica congestionado, informações são alteradas repentinamente e um avaliador começa a cobrar decisões rápidas em tom elevado. Segundo a estrutura do CSER, o que está sendo aplicado?',
@@ -418,7 +441,7 @@
           'Critério de reprovação imediata por descontrole',
           'Avaliação exclusiva de pilotagem técnica'
         ],
-        correctIdx: 1
+        correct: 1
       },
       {
         q: 'Qual das alternativas abaixo NÃO faz parte das 4 etapas avaliativas principais listadas no módulo "Etapas do Curso"?',
@@ -428,7 +451,7 @@
           'Comunicação e Modulação',
           'Abordagem de Rotina e Revista Veicular'
         ],
-        correctIdx: 3
+        correct: 3
       },
       {
         q: 'Nos treinamentos práticos de "Percursos e Rampas", quais são os dois circuitos oficiais e a quantidade total de rampas avaliadas?',
@@ -438,7 +461,7 @@
           'Percurso Praia e Percurso Galpão, com 10 rampas.',
           'Percurso Trilhos e Percurso Del Perro, com 15 rampas.'
         ],
-        correctIdx: 0
+        correct: 0
       },
       {
         q: 'Você está em patrulhamento como Piloto Elite e um Piloto Probatório comete um erro de posicionamento durante um cerco. Qual deve ser a sua atitude conforme as diretrizes internas?',
@@ -448,7 +471,7 @@
           'Abandonar o acompanhamento para reportar imediatamente a falha ao Supervisor.',
           'Assumir o comando total da operação e ordenar que o probatório retorne ao batalhão.'
         ],
-        correctIdx: 1
+        correct: 1
       },
       {
         q: 'Qual das opções abaixo é uma atribuição permitida ao Piloto Elite conforme o manual?',
@@ -458,7 +481,7 @@
           'Remover patentes de operadores incompatíveis',
           'Dispensar o uso do fardamento oficial em serviço'
         ],
-        correctIdx: 1
+        correct: 1
       },
       {
         q: 'Em relação aos percursos oficiais, qual característica técnica é exigida especificamente no "Percurso Trilhos"?',
@@ -468,7 +491,7 @@
           'Velocidade controlada',
           'Acompanhamento em dupla sincronizada'
         ],
-        correctIdx: 2
+        correct: 2
       },
       {
         q: 'Qual conjunto de comportamentos é classificado expressamente como "Conduta Incompatível" e pode resultar na remoção da patente Elite pela Coordenação?',
@@ -478,7 +501,7 @@
           'Assumir operação sem Supervisor, patrulhar sozinho e moldar estratégia',
           'Sugerir posicionamento tático, auxiliar em treinamentos e liderar COD5'
         ],
-        correctIdx: 1
+        correct: 1
       },
       {
         q: 'O que o uso do Fardamento Oficial Elite ROCAM (Padrão ou VIP) representa dentro da corporação?',
@@ -488,7 +511,7 @@
           'Apenas antiguidade dentro da divisão de motocicletas',
           'Autoridade administrativa sobre os demais setores'
         ],
-        correctIdx: 1
+        correct: 1
       },
       {
         q: 'Durante uma perseguição de alto risco (COD5), você é o primário como Piloto Elite, mas perde o visual momentaneamente após uma rampa. Qual é a conduta esperada na etapa de Comunicação e Modulação?',
@@ -498,7 +521,7 @@
           'Passar a modulação para o último piloto da fila sem informar a direção.',
           'Acelerar sem critério ignorando o controle emocional para compensar o atraso.'
         ],
-        correctIdx: 1
+        correct: 1
       },
       {
         q: 'Qual é o verdadeiro propósito do CSER descrito nas Considerações Finais do manual?',
@@ -508,7 +531,7 @@
           'Selecionar operadores capazes de liderar, decidir sob pressão, sustentar postura operacional e representar o mais alto padrão da ROCAM.',
           'Substituir a função dos Supervisores nas ocorrências diárias.'
         ],
-        correctIdx: 2
+        correct: 2
       },
       {
         q: 'Além da habilidade de pilotagem, quais são os 4 pilares citados logo na Introdução do CSER que definem um Piloto Elite?',
@@ -518,7 +541,7 @@
           'Modulação, cerco, patrulhamento solo e instrução',
           'Disciplina, tempo de casa, fardamento e controle de rádio'
         ],
-        correctIdx: 1
+        correct: 1
       },
       {
         q: 'Se durante o curso um candidato apresentar excelente desempenho nas 15 rampas e nos percursos, mas demonstrar falta de postura e desrespeito às diretrizes internas, o que ocorre?',
@@ -528,14 +551,63 @@
           'Ele sofre penalidades disciplinares ou até eliminação imediata, pois a avaliação exige consistência operacional e postura em todas as frentes.',
           'Ele recebe o Fardamento Padrão em vez do VIP.'
         ],
-        correctIdx: 2
+        correct: 2
       }
     ];
+
+    // Web Audio API (Beep / Alerta sonoro opcional)
+    let audioCtx = null;
+    function playBeep(freq = 880, duration = 0.08, volume = 0.08) {
+      if (!appState.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        // silencia erros de autoplay
+      }
+    }
+
+    function playDoubleBeep() {
+      if (!appState.soundEnabled) return;
+      playBeep(987, 0.09, 0.1);
+      setTimeout(() => playBeep(1318, 0.14, 0.1), 130);
+    }
+
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      saveState();
+      if (appState.soundEnabled) playBeep(880, 0.08, 0.09);
+      renderSoundToggle();
+      showToast(appState.soundEnabled ? 'Alerta sonoro ativado!' : 'Alerta sonoro desativado.');
+    }
+
+    function renderSoundToggle() {
+      const btn = document.getElementById('btn-sound-toggle');
+      if (!btn) return;
+      if (appState.soundEnabled) {
+        btn.textContent = '🔊 ON';
+        btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold border border-tactical-accent/40 bg-tactical-accent/15 text-tactical-accent hover:bg-tactical-accent/25 transition shrink-0 whitespace-nowrap';
+      } else {
+        btn.textContent = '🔇 OFF';
+        btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold border border-tactical-border bg-tactical-bg text-zinc-500 hover:text-white transition shrink-0 whitespace-nowrap';
+      }
+    }
 
     let appState = {
       currentTab: 'edital',
       minPct: 70,
       bonusPerMin: 5,
+      soundEnabled: true,
       evaluator: '',
       evaluatorId: '',
       activeStudentId: null,
@@ -543,13 +615,15 @@
       history: []
     };
 
-    function createStudent(name, idCode = '', rank = '') {
+    function createStudent(name, idCode = '', rank = '', discordId = '') {
       const uid = 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       return {
         id: uid,
         name: name.trim(),
         code: (idCode || '').trim(),
         rank: (rank || '').trim(),
+        discordId: (discordId || '').trim(),
+        notes: '',
         edital: {
           courses: [
             { name: 'Percurso 1', avg: '01:54', t1: '', t2: '' },
@@ -557,7 +631,7 @@
           ],
           ramps: [1, 2, 3, 4, 5].map(i => ({ name: `Rampa ${i}`, status: null })),
           pursuit: { min: '02:00', t1: '', t2: '' },
-          questions: EDITAL_QUESTIONS.map(item => ({ q: item.q, answer: item.answer, status: null }))
+          questions: DEFAULT_EDITAL_QUESTIONS.map(q => ({ ...q, status: null }))
         },
         cser: {
           courses: [
@@ -568,39 +642,21 @@
           pursuitMin: '03:00',
           pursuitMoto: '',
           pursuitCar: '',
-          questions: CSER_QUESTIONS.map(item => ({ q: item.q, options: [...item.options], correctIdx: item.correctIdx, status: null }))
+          questions: DEFAULT_CSER_QUESTIONS.map(q => ({ ...q, options: [...q.options], status: null }))
         }
       };
     }
 
     function ensureStudentQuestions(stu) {
+      if (typeof stu.discordId !== 'string') stu.discordId = '';
+      if (typeof stu.notes !== 'string') stu.notes = '';
       if (!stu.edital) stu.edital = {};
       if (!Array.isArray(stu.edital.questions) || stu.edital.questions.length === 0) {
-        stu.edital.questions = EDITAL_QUESTIONS.map(item => ({ q: item.q, answer: item.answer, status: null }));
-      } else {
-        stu.edital.questions = stu.edital.questions.map((entry, i) => {
-          const fallback = EDITAL_QUESTIONS[i] || { q: `Pergunta ${i + 1}`, answer: '' };
-          return {
-            q: typeof entry?.q === 'string' && entry.q.trim() ? entry.q : fallback.q,
-            answer: typeof entry?.answer === 'string' ? entry.answer : fallback.answer,
-            status: entry?.status === true || entry?.status === false ? entry.status : null
-          };
-        });
+        stu.edital.questions = DEFAULT_EDITAL_QUESTIONS.map(q => ({ ...q, status: null }));
       }
-
       if (!stu.cser) stu.cser = {};
       if (!Array.isArray(stu.cser.questions) || stu.cser.questions.length === 0) {
-        stu.cser.questions = CSER_QUESTIONS.map(item => ({ q: item.q, options: [...item.options], correctIdx: item.correctIdx, status: null }));
-      } else {
-        stu.cser.questions = stu.cser.questions.map((entry, i) => {
-          const fallback = CSER_QUESTIONS[i] || { q: `Pergunta ${i + 1}`, options: ['', '', '', ''], correctIdx: 0 };
-          return {
-            q: typeof entry?.q === 'string' && entry.q.trim() ? entry.q : fallback.q,
-            options: Array.isArray(entry?.options) && entry.options.length === 4 ? entry.options : [...fallback.options],
-            correctIdx: typeof entry?.correctIdx === 'number' ? entry.correctIdx : fallback.correctIdx,
-            status: entry?.status === true || entry?.status === false ? entry.status : null
-          };
-        });
+        stu.cser.questions = DEFAULT_CSER_QUESTIONS.map(q => ({ ...q, options: [...q.options], status: null }));
       }
     }
 
@@ -626,6 +682,7 @@
             if (!Array.isArray(appState.students)) appState.students = [];
             if (!Array.isArray(appState.history)) appState.history = [];
             if (typeof appState.evaluatorId !== 'string') appState.evaluatorId = '';
+            if (typeof appState.soundEnabled !== 'boolean') appState.soundEnabled = true;
             if (appState.bonusPerMin === undefined || appState.bonusPerMin === null || isNaN(Number(appState.bonusPerMin))) {
               appState.bonusPerMin = 5;
             }
@@ -691,16 +748,16 @@
     }
 
     // =========================================================================
-    // CÁLCULO DA AVALIAÇÃO FINAL (BÔNUS PROPORCIONAL POR SEGUNDO)
+    // CÁLCULO DA AVALIAÇÃO FINAL
     // =========================================================================
     function computeEvaluation(stu, mode) {
       ensureStudentQuestions(stu);
       const bpm = isNaN(Number(appState.bonusPerMin)) ? 5 : Number(appState.bonusPerMin);
 
-      const qList = stu[mode].questions || [];
-      const totalQuestions = qList.length;
-      const okQuestions = qList.filter(q => q.status === true).length;
-      const answeredQuestions = qList.filter(q => q.status === true || q.status === false).length;
+      const qs = stu[mode].questions || [];
+      const totalQuestions = qs.length;
+      const answeredQuestions = qs.filter(q => q.status === true || q.status === false).length;
+      const okQuestions = qs.filter(q => q.status === true).length;
       const questionPct = totalQuestions > 0 ? (okQuestions / totalQuestions) * 100 : 0;
 
       if (mode === 'edital') {
@@ -792,10 +849,10 @@
         if (answeredQuestions > 0) baseItems.push(questionPct);
         const baseAvg = baseItems.length > 0 ? baseItems.reduce((a, b) => a + b, 0) / baseItems.length : 0;
 
-        const baseItemsWithProportionalBonus = [...coursesRes.map(c => c.pct), rampPct, motoFinalPct, carFinalPct];
-        if (answeredQuestions > 0) baseItemsWithProportionalBonus.push(questionPct);
-        const finalScore = baseItemsWithProportionalBonus.length > 0
-          ? baseItemsWithProportionalBonus.reduce((a, b) => a + b, 0) / baseItemsWithProportionalBonus.length
+        const baseItemsWithBonus = [...coursesRes.map(c => c.pct), rampPct, motoFinalPct, carFinalPct];
+        if (answeredQuestions > 0) baseItemsWithBonus.push(questionPct);
+        const finalScore = baseItemsWithBonus.length > 0
+          ? baseItemsWithBonus.reduce((a, b) => a + b, 0) / baseItemsWithBonus.length
           : 0;
         const approved = finalScore >= (Number(appState.minPct) || 0);
 
@@ -829,14 +886,20 @@
     function toggleTimer(key, path) {
       const stu = getActiveStudent();
       if (!stu) return;
+      lastFocusedTimer = { key, path };
       if (runningTimers[key]) {
         clearInterval(runningTimers[key].interval);
         delete runningTimers[key];
+        playBeep(440, 0.09, 0.07);
         renderAll();
         return;
       }
+      playBeep(740, 0.07, 0.07);
       const currentSec = parseTimeToSeconds(getNested(stu, path));
       const startMs = Date.now() - currentSec * 1000;
+      const alertKey = `${stu.id}_${key}`;
+      pursuitMinAlerted[alertKey] = false;
+
       runningTimers[key] = {
         path,
         interval: setInterval(() => {
@@ -845,6 +908,25 @@
           saveState();
           const inputEl = document.getElementById('input-' + key);
           if (inputEl) inputEl.value = formatSeconds(elapsed);
+
+          if (!pursuitMinAlerted[alertKey]) {
+            if (path.startsWith('edital.pursuit.t')) {
+              const minSec = parseTimeToSeconds(stu.edital.pursuit.min) || 120;
+              if (elapsed >= minSec) {
+                pursuitMinAlerted[alertKey] = true;
+                playDoubleBeep();
+                showToast(`⏱ Tempo mínimo atingido (${formatSeconds(minSec)})!`);
+              }
+            } else if (path === 'cser.pursuitMoto' || path === 'cser.pursuitCar') {
+              const minSec = parseTimeToSeconds(stu.cser.pursuitMin) || 180;
+              if (elapsed >= minSec) {
+                pursuitMinAlerted[alertKey] = true;
+                playDoubleBeep();
+                showToast(`⏱ Tempo mínimo atingido (${formatSeconds(minSec)})!`);
+              }
+            }
+          }
+
           renderFinalEvalOnly();
         }, 250)
       };
@@ -858,6 +940,7 @@
         clearInterval(runningTimers[key].interval);
         delete runningTimers[key];
       }
+      pursuitMinAlerted[`${stu.id}_${key}`] = false;
       setNested(stu, path, '');
       saveState();
       renderAll();
@@ -888,15 +971,18 @@
       e.preventDefault();
       const nameEl = document.getElementById('new-student-name');
       const idEl = document.getElementById('new-student-id');
+      const discordEl = document.getElementById('new-student-discord');
       const rankEl = document.getElementById('new-student-rank');
       const name = nameEl.value.trim();
       if (!name) return;
       const rank = rankEl ? rankEl.value : '';
-      const stu = createStudent(name, idEl.value.trim(), rank);
+      const discordId = discordEl ? discordEl.value.trim() : '';
+      const stu = createStudent(name, idEl.value.trim(), rank, discordId);
       appState.students.push(stu);
       appState.activeStudentId = stu.id;
       nameEl.value = '';
       idEl.value = '';
+      if (discordEl) discordEl.value = '';
       if (rankEl) rankEl.value = '';
       saveState();
       renderAll();
@@ -942,8 +1028,244 @@
       renderAll();
     }
 
+    function updateStudentNotes(val) {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      stu.notes = val;
+      saveState();
+    }
+
+    function updateStudentDiscord(val) {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      stu.discordId = val.replace(/[<@!>]/g, '').trim();
+      saveState();
+    }
+
     // =========================================================================
-    // MODAL DE EDIÇÃO DE NOME (PERCURSOS E RAMPAS)
+    // BACKUP & RESTAURAÇÃO (EXPORTAR / IMPORTAR JSON)
+    // =========================================================================
+    function exportBackupJSON() {
+      try {
+        const dataStr = JSON.stringify(appState, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const stamp = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `rocam-backup-${stamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup exportado (.json)!');
+      } catch (e) {
+        showToast('Erro ao exportar backup.');
+      }
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== 'object') throw new Error('Formato inválido');
+          appState = Object.assign(appState, parsed);
+          if (!Array.isArray(appState.students)) appState.students = [];
+          if (!Array.isArray(appState.history)) appState.history = [];
+          if (typeof appState.soundEnabled !== 'boolean') appState.soundEnabled = true;
+          appState.students.forEach(ensureStudentQuestions);
+          if (!appState.activeStudentId && appState.students.length > 0) {
+            appState.activeStudentId = appState.students[0].id;
+          }
+          saveState();
+          renderAll();
+          showToast('Backup restaurado com sucesso!');
+        } catch (err) {
+          showToast('Arquivo JSON inválido.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // PROGRESSO DE PREENCHIMENTO EM TEMPO REAL
+    // =========================================================================
+    function calcCompletionPct(stu, mode) {
+      ensureStudentQuestions(stu);
+      let total = 0;
+      let done = 0;
+      const qs = stu[mode].questions || [];
+      total += qs.length;
+      done += qs.filter(q => q.status === true || q.status === false).length;
+      const rms = stu[mode].ramps || [];
+      total += rms.length;
+      done += rms.filter(rm => rm.status === true || rm.status === false).length;
+      const cs = stu[mode].courses || [];
+      total += cs.length;
+      done += cs.filter(c => parseTimeToSeconds(c.t1) > 0 || parseTimeToSeconds(c.t2) > 0).length;
+      if (mode === 'edital') {
+        total += 1;
+        if (parseTimeToSeconds(stu.edital.pursuit.t1) > 0 || parseTimeToSeconds(stu.edital.pursuit.t2) > 0) done += 1;
+      } else {
+        total += 2;
+        if (parseTimeToSeconds(stu.cser.pursuitMoto) > 0) done += 1;
+        if (parseTimeToSeconds(stu.cser.pursuitCar) > 0) done += 1;
+      }
+      return total > 0 ? Math.round((done / total) * 100) : 0;
+    }
+
+    function updateProgressBar(stu, mode, r) {
+      const bar = document.getElementById('live-progress-bar');
+      if (!bar) return;
+      if (!stu || !mode || mode === 'history') {
+        bar.style.width = '0%';
+        return;
+      }
+      const pct = calcCompletionPct(stu, mode);
+      bar.style.width = `${pct}%`;
+      bar.className = 'h-full bg-tactical-accent transition-all duration-300';
+    }
+
+    // =========================================================================
+    // PERGUNTAS: MARCAR, ADICIONAR, EDITAR E EXCLUIR
+    // =========================================================================
+    function setQuestionStatus(mode, idx, status) {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      ensureStudentQuestions(stu);
+      const item = stu[mode].questions[idx];
+      if (!item) return;
+      item.status = item.status === status ? null : status;
+      saveState();
+      renderAll();
+    }
+
+    function markAllQuestions(mode, status) {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      ensureStudentQuestions(stu);
+      stu[mode].questions.forEach(q => { q.status = status; });
+      saveState();
+      renderAll();
+    }
+
+    function removeQuestion(mode, idx) {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      ensureStudentQuestions(stu);
+      if (stu[mode].questions.length <= 1) {
+        showToast('É necessário manter pelo menos 1 pergunta.');
+        return;
+      }
+      stu[mode].questions.splice(idx, 1);
+      saveState();
+      renderAll();
+      showToast('Pergunta removida.');
+    }
+
+    function openQuestionModal(mode, idx) {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      ensureStudentQuestions(stu);
+      questionModalCtx = { mode, idx };
+
+      const titleEl = document.getElementById('question-modal-title');
+      const textEl = document.getElementById('qm-text');
+      const editalFields = document.getElementById('qm-edital-fields');
+      const cserFields = document.getElementById('qm-cser-fields');
+      const answerEl = document.getElementById('qm-answer');
+      const optEls = [0, 1, 2, 3].map(i => document.getElementById('qm-opt-' + i));
+      const correctEl = document.getElementById('qm-correct');
+
+      titleEl.textContent = idx === -1 ? 'Adicionar Pergunta' : `Editar Pergunta #${idx + 1}`;
+      if (mode === 'edital') {
+        editalFields.classList.remove('hidden');
+        cserFields.classList.add('hidden');
+        if (idx === -1) {
+          textEl.value = '';
+          answerEl.value = '';
+        } else {
+          const item = stu.edital.questions[idx];
+          textEl.value = item.q || '';
+          answerEl.value = item.answer || '';
+        }
+      } else {
+        editalFields.classList.add('hidden');
+        cserFields.classList.remove('hidden');
+        if (idx === -1) {
+          textEl.value = '';
+          optEls.forEach(el => { el.value = ''; });
+          correctEl.value = '0';
+        } else {
+          const item = stu.cser.questions[idx];
+          textEl.value = item.q || '';
+          optEls.forEach((el, i) => { el.value = (item.options && item.options[i]) || ''; });
+          correctEl.value = String(item.correct ?? 0);
+        }
+      }
+
+      const modal = document.getElementById('question-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => textEl.focus(), 40);
+    }
+
+    function closeQuestionModal() {
+      const modal = document.getElementById('question-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      questionModalCtx = null;
+    }
+
+    function saveQuestionModal() {
+      if (!questionModalCtx) return;
+      const stu = getActiveStudent();
+      if (!stu) return;
+      ensureStudentQuestions(stu);
+
+      const { mode, idx } = questionModalCtx;
+      const qText = document.getElementById('qm-text').value.trim();
+      if (!qText) {
+        showToast('Digite o enunciado da pergunta.');
+        return;
+      }
+
+      if (mode === 'edital') {
+        const answer = document.getElementById('qm-answer').value.trim();
+        if (idx === -1) {
+          stu.edital.questions.push({ q: qText, answer, status: null });
+          showToast('Pergunta adicionada!');
+        } else {
+          stu.edital.questions[idx].q = qText;
+          stu.edital.questions[idx].answer = answer;
+          showToast('Pergunta atualizada!');
+        }
+      } else {
+        const options = [0, 1, 2, 3].map(i => document.getElementById('qm-opt-' + i).value.trim());
+        const correct = Number(document.getElementById('qm-correct').value) || 0;
+        if (idx === -1) {
+          stu.cser.questions.push({ q: qText, options, correct, status: null });
+          showToast('Pergunta adicionada!');
+        } else {
+          stu.cser.questions[idx].q = qText;
+          stu.cser.questions[idx].options = options;
+          stu.cser.questions[idx].correct = correct;
+          showToast('Pergunta atualizada!');
+        }
+      }
+
+      saveState();
+      closeQuestionModal();
+      renderAll();
+    }
+
+    // =========================================================================
+    // EDITAR / ADICIONAR / REMOVER PERCURSOS E RAMPAS
     // =========================================================================
     function openEditModal(title, currentVal, callback) {
       document.getElementById('edit-modal-title').textContent = title;
@@ -1032,141 +1354,7 @@
     }
 
     // =========================================================================
-    // PERGUNTAS: STATUS, RECOLHER, GABARITO & MODAL ADICIONAR/EDITAR
-    // =========================================================================
-    function setQuestionStatus(mode, idx, status) {
-      const stu = getActiveStudent();
-      if (!stu) return;
-      ensureStudentQuestions(stu);
-      const item = stu[mode].questions[idx];
-      if (!item) return;
-      item.status = item.status === status ? null : status;
-      saveState();
-      renderAll();
-    }
-
-    function markAllQuestions(mode, status) {
-      const stu = getActiveStudent();
-      if (!stu) return;
-      ensureStudentQuestions(stu);
-      stu[mode].questions.forEach(item => { item.status = status; });
-      saveState();
-      renderAll();
-    }
-
-    function toggleQuestionsCollapse() {
-      showQuestionsSection = !showQuestionsSection;
-      renderAll();
-    }
-
-    function toggleQuestionsGabarito() {
-      showQuestionsGabarito = !showQuestionsGabarito;
-      renderAll();
-    }
-
-    function openQuestionModal(mode, idx) {
-      const stu = getActiveStudent();
-      if (!stu) return;
-      ensureStudentQuestions(stu);
-      questionModalCtx = { mode, idx };
-
-      const isNew = idx === -1;
-      document.getElementById('q-modal-title').textContent = isNew
-        ? `Adicionar Pergunta (${mode === 'edital' ? 'Edital' : 'CSER'})`
-        : `Editar Pergunta ${idx + 1} (${mode === 'edital' ? 'Edital' : 'CSER'})`;
-
-      const editalFields = document.getElementById('q-modal-edital-fields');
-      const cserFields = document.getElementById('q-modal-cser-fields');
-      const textEl = document.getElementById('q-modal-text');
-
-      if (mode === 'edital') {
-        editalFields.classList.remove('hidden');
-        cserFields.classList.add('hidden');
-        const current = isNew ? { q: '', answer: '' } : stu.edital.questions[idx];
-        textEl.value = current.q || '';
-        document.getElementById('q-modal-answer').value = current.answer || '';
-      } else {
-        editalFields.classList.add('hidden');
-        cserFields.classList.remove('hidden');
-        const current = isNew ? { q: '', options: ['', '', '', ''], correctIdx: 0 } : stu.cser.questions[idx];
-        textEl.value = current.q || '';
-        [0, 1, 2, 3].forEach(i => {
-          document.getElementById(`q-modal-opt-${i}`).value = (current.options && current.options[i]) || '';
-        });
-        document.getElementById('q-modal-correct').value = String(current.correctIdx ?? 0);
-      }
-
-      const modal = document.getElementById('question-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      setTimeout(() => textEl.focus(), 40);
-    }
-
-    function closeQuestionModal() {
-      const modal = document.getElementById('question-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      questionModalCtx = null;
-    }
-
-    function saveQuestionModal() {
-      if (!questionModalCtx) return;
-      const stu = getActiveStudent();
-      if (!stu) return;
-      ensureStudentQuestions(stu);
-
-      const { mode, idx } = questionModalCtx;
-      const qText = document.getElementById('q-modal-text').value.trim();
-      if (!qText) {
-        showToast('Digite o enunciado da pergunta!');
-        return;
-      }
-
-      if (mode === 'edital') {
-        const answer = document.getElementById('q-modal-answer').value.trim();
-        if (idx === -1) {
-          stu.edital.questions.push({ q: qText, answer, status: null });
-          showToast('Pergunta adicionada!');
-        } else {
-          stu.edital.questions[idx].q = qText;
-          stu.edital.questions[idx].answer = answer;
-          showToast('Pergunta atualizada!');
-        }
-      } else {
-        const options = [0, 1, 2, 3].map(i => document.getElementById(`q-modal-opt-${i}`).value.trim());
-        const correctIdx = parseInt(document.getElementById('q-modal-correct').value, 10) || 0;
-        if (idx === -1) {
-          stu.cser.questions.push({ q: qText, options, correctIdx, status: null });
-          showToast('Pergunta adicionada!');
-        } else {
-          stu.cser.questions[idx].q = qText;
-          stu.cser.questions[idx].options = options;
-          stu.cser.questions[idx].correctIdx = correctIdx;
-          showToast('Pergunta atualizada!');
-        }
-      }
-
-      saveState();
-      closeQuestionModal();
-      renderAll();
-    }
-
-    function removeQuestion(mode, idx) {
-      const stu = getActiveStudent();
-      if (!stu) return;
-      ensureStudentQuestions(stu);
-      if (stu[mode].questions.length <= 1) {
-        showToast('É necessário manter pelo menos 1 pergunta.');
-        return;
-      }
-      stu[mode].questions.splice(idx, 1);
-      saveState();
-      renderAll();
-      showToast('Pergunta removida.');
-    }
-
-    // =========================================================================
-    // HISTÓRICO & RESUMO DISCORD
+    // HISTÓRICO & RESUMO DISCORD (SIMPLES + ESTILIZADO)
     // =========================================================================
     function buildDiscordSummaryText(stu, mode, r) {
       const statusTxt = r.approved ? 'APROVADO' : 'REPROVADO';
@@ -1196,9 +1384,54 @@
       }
 
       lines.push(`• Aproveitamento Final: ${formatPct(r.finalScore)} — ${statusTxt}`);
+      if (stu.notes && stu.notes.trim()) {
+        lines.push(`• Observações: ${stu.notes.trim()}`);
+      }
       const evalLabel = formatEvaluatorLabel(appState.evaluator, appState.evaluatorId);
       if (evalLabel) {
         lines.push(`• Avaliador: ${evalLabel}`);
+      }
+      return lines.join('\n');
+    }
+
+    function buildStyledDiscordSummaryText(stu, mode, r) {
+      const emojiStatus = r.approved ? '✅ **APROVADO**' : '❌ **REPROVADO**';
+      const displayName = formatStudentName(stu);
+      const studentLabel = stu.code ? `${displayName} (\`#${stu.code}\`)` : displayName;
+      const mention = stu.discordId && stu.discordId.trim() ? ` • <@${stu.discordId.trim()}>` : '';
+      const modeTitle = mode === 'edital' ? 'EDITAL ROCAM' : 'CSER ROCAM';
+      const lines = [
+        `## 🛡️ RESULTADO — ${modeTitle}`,
+        `> **Candidato:** ${studentLabel}${mention}`,
+        `> **Status:** ${emojiStatus}  |  **Nota Final:** \`${formatPct(r.finalScore)}\``,
+        `\`\`\``
+      ];
+
+      if (r.answeredQuestions > 0) {
+        lines.push(`📋 Perguntas: ${r.okQuestions}/${r.totalQuestions} (${formatPct(r.questionPct)})`);
+      }
+      lines.push(`🏍️ Rampas: ${r.okRamps}/${r.totalRamps} (${formatPct(r.rampPct)})`);
+
+      if (mode === 'cser') {
+        lines.push(`🚓 Acomp. Carro: ${formatSeconds(r.car.sec)} (${formatPct(r.car.pct)}${r.car.extraSec > 0 ? ` + ${formatPct(r.car.bonusPct)} bônus` : ''})`);
+        lines.push(`🏍️ Acomp. Moto:  ${formatSeconds(r.moto.sec)} (${formatPct(r.moto.pct)}${r.moto.extraSec > 0 ? ` + ${formatPct(r.moto.bonusPct)} bônus` : ''})`);
+        r.courses.forEach(c => {
+          lines.push(`⏱️ ${c.name}: ${formatSeconds(c.usedSec)} (${formatPct(c.pct)})`);
+        });
+      } else {
+        lines.push(`🚨 Acompanhamento: ${formatSeconds(r.pursuit.bestSec)} (${r.pursuit.usedIndex ? r.pursuit.usedIndex + 'ª tent.' : '—'} | +${formatPts(r.pursuit.bonusPts)} pts)`);
+        r.courses.forEach(c => {
+          lines.push(`⏱️ ${c.name}: ${formatSeconds(c.bestSec)} (${formatPct(c.pct)})`);
+        });
+      }
+      lines.push(`\`\`\``);
+
+      if (stu.notes && stu.notes.trim()) {
+        lines.push(`📝 **Observações:** ${stu.notes.trim()}`);
+      }
+      const evalLabel = formatEvaluatorLabel(appState.evaluator, appState.evaluatorId);
+      if (evalLabel) {
+        lines.push(`👮 **Avaliador:** ${evalLabel}`);
       }
       return lines.join('\n');
     }
@@ -1210,6 +1443,7 @@
       if (mode === 'history') return;
       const r = computeEvaluation(stu, mode);
       const summary = buildDiscordSummaryText(stu, mode, r);
+      const styledSummary = buildStyledDiscordSummaryText(stu, mode, r);
       appState.history.unshift({
         id: 'hist_' + Date.now(),
         date: new Date().toLocaleString('pt-BR'),
@@ -1217,12 +1451,15 @@
         studentName: stu.name,
         studentRank: stu.rank || '',
         studentCode: stu.code || '',
+        discordId: stu.discordId || '',
+        notes: stu.notes || '',
         evaluator: appState.evaluator || '',
         evaluatorId: appState.evaluatorId || '',
         finalScore: r.finalScore,
         minPct: appState.minPct,
         approved: r.approved,
-        summary
+        summary,
+        styledSummary
       });
       saveState();
       showToast('Avaliação salva no Histórico!');
@@ -1251,9 +1488,181 @@
     }
 
     // =========================================================================
+    // CARTÃO VISUAL DE RESULTADO (GERAR IMAGEM PNG 1200x675)
+    // =========================================================================
+    function downloadResultCardPNG() {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      const mode = appState.currentTab;
+      if (mode === 'history') return;
+      const r = computeEvaluation(stu, mode);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 675;
+      const ctx = canvas.getContext('2d');
+
+      const drawCard = (logoImg) => {
+        const bgGrad = ctx.createLinearGradient(0, 0, 1200, 675);
+        bgGrad.addColorStop(0, '#09090b');
+        bgGrad.addColorStop(1, '#161920');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 1200, 675);
+
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(24, 24, 1152, 627);
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(36, 36, 1128, 603);
+
+        if (logoImg) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(105, 105, 48, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.clip();
+          ctx.drawImage(logoImg, 57, 57, 96, 96);
+          ctx.restore();
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(105, 105, 48, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = '#0f1115';
+          ctx.beginPath();
+          ctx.arc(105, 105, 48, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.fillStyle = '#facc15';
+          ctx.font = 'bold 20px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('ROCAM', 105, 112);
+          ctx.textAlign = 'left';
+        }
+
+        ctx.fillStyle = '#facc15';
+        ctx.font = 'bold 20px Inter, sans-serif';
+        ctx.fillText(`ROCAM — ${mode === 'edital' ? 'EDITAL ROCAM' : 'CSER ROCAM'}`, 175, 92);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 40px Inter, sans-serif';
+        ctx.fillText(formatStudentName(stu), 175, 138);
+
+        ctx.fillStyle = '#a1a1aa';
+        ctx.font = '18px monospace';
+        const subMeta = [];
+        if (stu.code) subMeta.push(`ID/Passaporte: #${stu.code}`);
+        if (stu.discordId) subMeta.push(`Discord: ${stu.discordId}`);
+        subMeta.push(new Date().toLocaleString('pt-BR'));
+        ctx.fillText(subMeta.join('  •  '), 175, 168);
+
+        ctx.strokeStyle = '#262b36';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(60, 200);
+        ctx.lineTo(1140, 200);
+        ctx.stroke();
+
+        ctx.fillStyle = '#111216';
+        ctx.fillRect(60, 230, 340, 220);
+        ctx.strokeStyle = '#262b36';
+        ctx.strokeRect(60, 230, 340, 220);
+
+        ctx.fillStyle = '#a1a1aa';
+        ctx.font = 'bold 16px Inter, sans-serif';
+        ctx.fillText('APROVEITAMENTO FINAL', 90, 275);
+
+        ctx.fillStyle = '#facc15';
+        ctx.font = 'bold 74px monospace';
+        ctx.fillText(formatPct(r.finalScore), 86, 360);
+
+        ctx.fillStyle = '#d4d4d8';
+        ctx.font = '16px monospace';
+        ctx.fillText(`Média: ${formatPct(r.baseAvg)} | Bônus: +${formatPts(r.bonusPts)}`, 90, 415);
+
+        ctx.fillStyle = '#111216';
+        ctx.fillRect(430, 230, 710, 220);
+        ctx.strokeStyle = '#262b36';
+        ctx.strokeRect(430, 230, 710, 220);
+
+        ctx.fillStyle = '#facc15';
+        ctx.font = 'bold 16px Inter, sans-serif';
+        ctx.fillText('DETALHAMENTO DAS ETAPAS', 460, 270);
+
+        ctx.fillStyle = '#e4e4e7';
+        ctx.font = '20px monospace';
+        let y = 310;
+        if (r.answeredQuestions > 0) {
+          ctx.fillText(`Perguntas: ${r.okQuestions}/${r.totalQuestions} (${formatPct(r.questionPct)})`, 460, y);
+          y += 32;
+        }
+        ctx.fillText(`Rampas:    ${r.okRamps}/${r.totalRamps} (${formatPct(r.rampPct)})`, 460, y);
+        y += 32;
+        if (mode === 'cser') {
+          ctx.fillText(`Acomp. Carro: ${formatSeconds(r.car.sec)} (${formatPct(r.car.finalPct)})`, 460, y);
+          y += 32;
+          ctx.fillText(`Acomp. Moto:  ${formatSeconds(r.moto.sec)} (${formatPct(r.moto.finalPct)})`, 460, y);
+        } else {
+          ctx.fillText(`Acomp.: ${formatSeconds(r.pursuit.bestSec)} (+${formatPts(r.pursuit.bonusPts)} pts bônus)`, 460, y);
+        }
+
+        if (stu.notes && stu.notes.trim()) {
+          ctx.fillStyle = '#a1a1aa';
+          ctx.font = 'bold 14px Inter, sans-serif';
+          ctx.fillText('OBSERVAÇÕES:', 60, 500);
+          ctx.fillStyle = '#d4d4d8';
+          ctx.font = '18px Inter, sans-serif';
+          const shortNote = stu.notes.trim().slice(0, 95) + (stu.notes.trim().length > 95 ? '...' : '');
+          ctx.fillText(shortNote, 60, 528);
+        }
+
+        ctx.save();
+        ctx.translate(940, 545);
+        ctx.rotate(-0.08);
+        const stampColor = r.approved ? '#22c55e' : '#ef4444';
+        ctx.strokeStyle = stampColor;
+        ctx.lineWidth = 6;
+        ctx.strokeRect(-165, -42, 330, 84);
+        ctx.fillStyle = stampColor;
+        ctx.font = 'bold 42px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(r.approved ? 'APROVADO' : 'REPROVADO', 0, 14);
+        ctx.restore();
+
+        const evalLabel = formatEvaluatorLabel(appState.evaluator, appState.evaluatorId);
+        ctx.fillStyle = '#71717a';
+        ctx.font = '16px Inter, sans-serif';
+        ctx.fillText(evalLabel ? `Avaliador: ${evalLabel}` : 'Sistema Oficial de Avaliação ROCAM', 60, 610);
+
+        try {
+          const link = document.createElement('a');
+          const safeName = stu.name.toLowerCase().replace(/[^a-z0-9]+/gi, '-');
+          link.download = `rocam-${mode}-${safeName}.png`;
+          link.href = canvas.toDataURL('image/png');
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast('Card PNG baixado com sucesso!');
+        } catch (err) {
+          showToast('Erro ao exportar PNG (restrição CORS da logo).');
+        }
+      };
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => drawCard(img);
+      img.onerror = () => drawCard(null);
+      img.src = 'image_ede1f7.jpg.png';
+    }
+
+    // =========================================================================
     // RENDERIZAÇÃO PRINCIPAL
     // =========================================================================
     function renderAll() {
+      renderSoundToggle();
       ['edital', 'cser', 'history'].forEach(t => {
         const btn = document.getElementById('tab-' + t);
         if (!btn) return;
@@ -1295,6 +1704,7 @@
       if (appState.currentTab === 'history') {
         noStudent.classList.add('hidden');
         finalCard.classList.add('hidden');
+        updateProgressBar(null, 'history', null);
         renderHistory(workspace);
         return;
       }
@@ -1304,6 +1714,7 @@
         noStudent.classList.remove('hidden');
         workspace.innerHTML = '';
         finalCard.classList.add('hidden');
+        updateProgressBar(null, null, null);
         return;
       }
 
@@ -1311,110 +1722,74 @@
       finalCard.classList.remove('hidden');
 
       const mode = appState.currentTab;
+      ensureStudentQuestions(stu);
       const r = computeEvaluation(stu, mode);
       let html = '';
 
-      // 1. Perguntas / Prova Teórica (TOPO)
-      ensureStudentQuestions(stu);
-      const qStates = stu[mode].questions;
+      // 1. PERGUNTAS / PROVA TEÓRICA (NO TOPO)
+      const qList = stu[mode].questions || [];
       html += `
-        <section class="tactical-panel rounded-2xl p-4 sm:p-5 space-y-4">
+        <section class="tactical-panel rounded-2xl p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
               <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white">
-                Perguntas (${r.okQuestions}/${r.totalQuestions} — ${formatPct(r.questionPct)})
+                Perguntas — ${mode === 'edital' ? 'Edital' : 'CSER'} (${r.okQuestions}/${r.totalQuestions} • ${formatPct(r.questionPct)})
               </h2>
-              ${r.answeredQuestions === 0 ? '<span class="text-[10px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 font-semibold">Opcional até responder</span>' : ''}
+              ${r.answeredQuestions === 0 ? '<span class="text-[10px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-400">Opcional até marcar</span>' : ''}
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <button onclick="openQuestionModal('${mode}', -1)"
-                class="px-3 py-1 rounded-xl bg-tactical-bg hover:bg-zinc-800 border border-tactical-border text-[11px] font-bold text-tactical-accent transition">
-                + Pergunta
-              </button>
-              <button onclick="toggleQuestionsGabarito()"
-                class="px-2.5 py-1 rounded-lg bg-tactical-bg hover:bg-zinc-800 border border-tactical-border text-[11px] font-semibold text-zinc-300 transition">
-                ${showQuestionsGabarito ? 'Ocultar Gabarito' : 'Mostrar Gabarito'}
-              </button>
+                class="px-2.5 py-1 rounded-lg bg-tactical-bg hover:bg-zinc-800 border border-tactical-accent/40 text-[11px] font-bold text-tactical-accent transition">+ Pergunta</button>
+              <button onclick="showQuestionsGabarito=!showQuestionsGabarito; renderAll();"
+                class="px-2.5 py-1 rounded-lg bg-tactical-bg hover:bg-zinc-800 border border-tactical-border text-[11px] font-semibold text-zinc-300 transition">${showQuestionsGabarito ? 'Ocultar Gabarito' : 'Mostrar Gabarito'}</button>
               <button onclick="markAllQuestions('${mode}', true)"
-                class="px-2.5 py-1 rounded-lg bg-green-500/15 hover:bg-green-500/25 border border-green-500/40 text-[11px] font-bold text-green-400 transition">
-                Marcar Todas ✓
-              </button>
+                class="px-2.5 py-1 rounded-lg bg-green-500/15 hover:bg-green-500/25 border border-green-500/40 text-[11px] font-bold text-green-400 transition">Marcar Todas ✓</button>
               <button onclick="markAllQuestions('${mode}', null)"
-                class="px-2.5 py-1 rounded-lg bg-tactical-bg hover:bg-zinc-800 border border-tactical-border text-[11px] font-semibold text-zinc-300 transition">
-                Limpar
-              </button>
-              <button onclick="toggleQuestionsCollapse()"
-                class="px-2.5 py-1 rounded-lg bg-tactical-bg hover:bg-zinc-800 border border-tactical-border text-[11px] font-bold text-tactical-accent transition">
-                ${showQuestionsSection ? 'Recolher ▲' : 'Expandir ▼'}
-              </button>
+                class="px-2.5 py-1 rounded-lg bg-tactical-bg hover:bg-zinc-800 border border-tactical-border text-[11px] font-semibold text-zinc-400 transition">Limpar</button>
+              <button onclick="showQuestionsSection=!showQuestionsSection; renderAll();"
+                class="px-2.5 py-1 rounded-lg bg-tactical-bg hover:bg-zinc-800 border border-tactical-border text-[11px] font-bold text-zinc-300 transition">${showQuestionsSection ? 'Recolher' : 'Expandir'}</button>
             </div>
           </div>
       `;
 
       if (showQuestionsSection) {
-        html += `<div class="space-y-3">`;
-        qStates.forEach((item, idx) => {
-          const st = item?.status ?? null;
-          const borderClass = st === true
-            ? 'border-green-500/50 bg-green-500/5'
-            : (st === false ? 'border-red-500/50 bg-red-500/5' : 'border-tactical-border bg-tactical-bg');
-
+        html += `<div class="space-y-2.5 pt-1">`;
+        qList.forEach((item, idx) => {
           html += `
-            <div class="p-3.5 rounded-xl border ${borderClass} space-y-2.5 transition">
-              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                <p class="text-xs sm:text-sm font-semibold text-white leading-relaxed flex-1 min-w-0">
-                  <span class="text-tactical-accent font-mono mr-1">${idx + 1}.</span>${escapeHtml(item.q)}
-                </p>
+            <div class="p-3 rounded-xl bg-tactical-bg border border-tactical-border space-y-2">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                <div class="text-xs sm:text-sm font-semibold text-white leading-snug flex-1">
+                  <span class="text-tactical-accent font-mono mr-1.5">${idx + 1}.</span>${escapeHtml(item.q)}
+                </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button onclick="setQuestionStatus('${mode}', ${idx}, true)"
-                    class="px-3 py-1 rounded-lg text-[11px] font-bold border transition whitespace-nowrap ${st === true ? 'bg-green-500/20 border-green-500 text-green-400' : 'bg-tactical-panel border-tactical-border text-zinc-400 hover:text-white'}">
-                    ✓ Certa
-                  </button>
-                  <button onclick="setQuestionStatus('${mode}', ${idx}, false)"
-                    class="px-3 py-1 rounded-lg text-[11px] font-bold border transition whitespace-nowrap ${st === false ? 'bg-red-500/20 border-red-500 text-red-400' : 'bg-tactical-panel border-tactical-border text-zinc-400 hover:text-white'}">
-                    ✗ Errada
-                  </button>
                   <button onclick="openQuestionModal('${mode}', ${idx})" title="Editar pergunta"
-                    class="px-2 py-1 rounded-lg bg-tactical-panel border border-tactical-border text-zinc-400 hover:text-tactical-accent text-xs transition">
-                    ✏️
-                  </button>
-                  ${qStates.length > 1 ? `<button onclick="removeQuestion('${mode}', ${idx})" title="Excluir pergunta"
-                    class="px-2 py-1 rounded-lg bg-tactical-panel border border-tactical-border text-zinc-500 hover:text-red-400 text-sm leading-none transition">&times;</button>` : ''}
+                    class="px-2 py-1 rounded-lg bg-tactical-panel hover:bg-zinc-800 border border-tactical-border text-[11px] text-zinc-300">✏️</button>
+                  ${qList.length > 1 ? `<button onclick="removeQuestion('${mode}', ${idx})" title="Excluir pergunta"
+                    class="px-2 py-1 rounded-lg bg-tactical-panel hover:bg-red-500/20 border border-tactical-border text-xs text-zinc-400 hover:text-red-400">&times;</button>` : ''}
+                  <button onclick="setQuestionStatus('${mode}', ${idx}, true)"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${item.status === true ? 'bg-green-500/20 border-green-500 text-green-400' : 'bg-tactical-panel border-tactical-border text-zinc-400 hover:text-white'}">✓ Certa</button>
+                  <button onclick="setQuestionStatus('${mode}', ${idx}, false)"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${item.status === false ? 'bg-red-500/20 border-red-500 text-red-400' : 'bg-tactical-panel border-tactical-border text-zinc-400 hover:text-white'}">✗ Errada</button>
                 </div>
               </div>
-          `;
-
-          if (mode === 'edital') {
-            if (showQuestionsGabarito) {
-              html += `
-                <div class="p-2.5 rounded-lg bg-tactical-panel/80 border border-green-500/25 text-xs text-zinc-300 leading-relaxed">
-                  <span class="font-bold text-green-400">Gabarito Doutrinário:</span> ${escapeHtml(item.answer)}
-                </div>
-              `;
-            }
-          } else {
-            html += `<div class="grid grid-cols-1 gap-1.5">`;
-            (item.options || []).forEach((opt, oIdx) => {
-              const isCorrect = showQuestionsGabarito && oIdx === item.correctIdx;
-              const letter = String.fromCharCode(65 + oIdx);
-              html += `
-                <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg border text-xs ${isCorrect ? 'border-green-500/40 bg-green-500/10 text-green-300 font-semibold' : 'border-tactical-border/70 bg-tactical-panel/50 text-zinc-400'}">
-                  <span><strong class="font-mono mr-1.5">${letter})</strong>${escapeHtml(opt)}</span>
-                  ${isCorrect ? '<span class="text-[10px] font-bold text-green-400 bg-green-500/15 px-1.5 py-0.5 rounded shrink-0">✓ Gabarito</span>' : ''}
-                </div>
-              `;
-            });
-            html += `</div>`;
-          }
-
-          html += `</div>`;
+              ${showQuestionsGabarito ? (
+                mode === 'edital'
+                  ? `<div class="text-[11px] text-green-300 bg-green-500/10 border border-green-500/25 rounded-lg px-2.5 py-1.5"><strong class="text-green-400">Gabarito:</strong> ${escapeHtml(item.answer)}</div>`
+                  : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">${(item.options || []).map((opt, oi) => {
+                      const isCorrect = oi === item.correct;
+                      const letter = ['A', 'B', 'C', 'D'][oi] || '';
+                      return `<div class="text-[11px] px-2.5 py-1.5 rounded-lg border ${isCorrect ? 'bg-green-500/15 border-green-500/40 text-green-300 font-semibold' : 'bg-tactical-panel border-tactical-border text-zinc-400'}">
+                        <span class="font-mono font-bold mr-1">${letter})</span>${escapeHtml(opt)}${isCorrect ? ' <span class="text-green-400 ml-1">✓</span>' : ''}
+                      </div>`;
+                    }).join('')}</div>`
+              ) : ''}
+            </div>`;
         });
         html += `</div>`;
       }
-
       html += `</section>`;
 
-      // 2. Percursos
+      // 2. PERCURSOS
       html += `
         <section class="space-y-3">
           <div class="flex items-center justify-between">
@@ -1474,7 +1849,7 @@
       });
       html += `</div></section>`;
 
-      // 3. Rampas
+      // 3. RAMPAS
       html += `
         <section class="tactical-panel rounded-2xl p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -1501,7 +1876,7 @@
       });
       html += `</div></section>`;
 
-      // 4. Acompanhamento
+      // 4. ACOMPANHAMENTO
       if (mode === 'edital') {
         const pk1 = 'edital_p1', pk2 = 'edital_p2';
         html += `
@@ -1541,7 +1916,7 @@
         html += `
           <section class="tactical-panel rounded-2xl p-4 sm:p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white">Acompanhamentos (Moto &amp; Carro)</h2>
+              <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white">Acompanhamentos (Moto & Carro)</h2>
               <div class="flex items-center gap-2">
                 <label class="text-xs text-zinc-400">Mínimo:</label>
                 <input type="text" value="${escapeHtml(stu.cser.pursuitMin)}" oninput="onTimeInput('cser_pmin','cser.pursuitMin',this.value)"
@@ -1582,33 +1957,50 @@
       if (!stu || appState.currentTab === 'history' || !card) return;
       const mode = appState.currentTab;
       const r = computeEvaluation(stu, mode);
+      const compPct = calcCompletionPct(stu, mode);
+      updateProgressBar(stu, mode, r);
+
       const statusBadge = r.approved
         ? '<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-green-500/20 text-green-400 border border-green-500/40">APROVADO</span>'
         : '<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-red-500/20 text-red-400 border border-red-500/40">REPROVADO</span>';
 
       card.innerHTML = `
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <h2 class="text-base sm:text-lg font-extrabold text-white">Avaliação Final — ${escapeHtml(formatStudentName(stu))}</h2>
-              ${statusBadge}
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base sm:text-lg font-extrabold text-white">Avaliação Final — ${escapeHtml(formatStudentName(stu))}</h2>
+                ${statusBadge}
+                <span class="text-[11px] font-mono text-zinc-400 bg-tactical-bg px-2 py-0.5 rounded border border-tactical-border">Progresso: ${compPct}%</span>
+              </div>
+              <p class="text-xs text-zinc-400">
+                Média Base: <strong class="text-white font-mono">${formatPct(r.baseAvg)}</strong> •
+                Bônus: <strong class="text-green-400 font-mono">+${formatPts(r.bonusPts)} pts</strong> •
+                Corte: <strong class="text-tactical-accent font-mono">${appState.minPct}%</strong>
+              </p>
             </div>
-            <p class="text-xs text-zinc-400">
-              Média Base: <strong class="text-white font-mono">${formatPct(r.baseAvg)}</strong> •
-              Bônus: <strong class="text-green-400 font-mono">+${formatPts(r.bonusPts)} pts</strong> •
-              Corte: <strong class="text-tactical-accent font-mono">${appState.minPct}%</strong>
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <div class="text-right">
+            <div class="text-left sm:text-right">
               <div class="text-[10px] uppercase font-bold text-zinc-400">Nota Final</div>
               <div class="text-2xl sm:text-3xl font-extrabold font-mono text-tactical-accent">${formatPct(r.finalScore)}</div>
             </div>
-            <button onclick="copyDiscordSummary()"
-              class="px-4 py-2.5 rounded-xl bg-tactical-accent/15 hover:bg-tactical-accent/25 border border-tactical-accent/40 text-xs font-bold text-tactical-accent transition whitespace-nowrap">
-              Copiar Resumo Discord
+          </div>
+
+          <!-- Ações -->
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-tactical-border">
+            <button onclick="downloadResultCardPNG()"
+              class="px-3.5 py-2 rounded-xl bg-tactical-accent/10 hover:bg-tactical-accent/20 border border-tactical-accent/30 text-xs font-bold text-tactical-accent transition whitespace-nowrap">
+              Baixar Card PNG
             </button>
-            <button onclick="saveToHistory()" class="px-4 py-2.5 rounded-xl bg-tactical-accent hover:bg-tactical-accentHover text-black text-xs font-bold transition whitespace-nowrap">
+            <button onclick="copyDiscordSummary()"
+              class="px-3.5 py-2 rounded-xl bg-tactical-accent/10 hover:bg-tactical-accent/20 border border-tactical-accent/30 text-xs font-bold text-tactical-accent transition whitespace-nowrap">
+              Copiar Resumo (Simples)
+            </button>
+            <button onclick="copyStyledDiscordSummary()"
+              class="px-3.5 py-2 rounded-xl bg-tactical-accent/20 hover:bg-tactical-accent/30 border border-tactical-accent/50 text-xs font-bold text-tactical-accent transition whitespace-nowrap">
+              Copiar Discord (Estilizado)
+            </button>
+            <button onclick="saveToHistory()"
+              class="px-4 py-2 rounded-xl bg-tactical-accent hover:bg-tactical-accentHover text-black text-xs font-bold transition whitespace-nowrap">
               Salvar no Histórico
             </button>
           </div>
@@ -1618,7 +2010,7 @@
 
     function renderHistory(container) {
       const q = historySearch.toLowerCase();
-      const items = appState.history.filter(h => {
+      let items = appState.history.filter(h => {
         if (historyFilter !== 'all' && h.mode !== historyFilter) return false;
         if (!q) return true;
         return (h.studentName || '').toLowerCase().includes(q)
@@ -1627,6 +2019,16 @@
           || (h.evaluator || '').toLowerCase().includes(q)
           || (h.evaluatorId || '').toLowerCase().includes(q);
       });
+
+      if (historySort === 'highest') {
+        items = [...items].sort((a, b) => (b.finalScore || 0) - (a.finalScore || 0));
+      } else if (historySort === 'lowest') {
+        items = [...items].sort((a, b) => (a.finalScore || 0) - (b.finalScore || 0));
+      }
+
+      if (historyTop5Only) {
+        items = [...items].sort((a, b) => (b.finalScore || 0) - (a.finalScore || 0)).slice(0, 5);
+      }
 
       container.innerHTML = `
         <section class="space-y-4">
@@ -1642,17 +2044,28 @@
                 <option value="edital" ${historyFilter === 'edital' ? 'selected' : ''}>Edital ROCAM</option>
                 <option value="cser" ${historyFilter === 'cser' ? 'selected' : ''}>CSER ROCAM</option>
               </select>
+              <select onchange="historySort=this.value; renderAll();"
+                class="px-3 py-1.5 rounded-xl bg-tactical-panel border border-tactical-border text-xs text-white focus:outline-none focus:border-tactical-accent">
+                <option value="recent" ${historySort === 'recent' ? 'selected' : ''}>Mais recentes</option>
+                <option value="highest" ${historySort === 'highest' ? 'selected' : ''}>Maior Nota</option>
+                <option value="lowest" ${historySort === 'lowest' ? 'selected' : ''}>Menor Nota</option>
+              </select>
+              <button onclick="historyTop5Only=!historyTop5Only; renderAll();"
+                class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${historyTop5Only ? 'bg-tactical-accent text-black border-tactical-accent' : 'bg-tactical-panel border-tactical-border text-tactical-accent hover:bg-zinc-800'}">
+                🏆 Top 5
+              </button>
             </div>
           </div>
           ${items.length === 0
             ? '<div class="tactical-panel rounded-2xl p-10 text-center text-sm text-zinc-500">Nenhuma avaliação registrada ainda.</div>'
-            : `<div class="space-y-3">${items.map(h => {
+            : `<div class="space-y-3">${items.map((h, rankIdx) => {
                 const histStuName = h.studentRank ? `${h.studentRank} ${h.studentName}` : h.studentName;
                 const evalLabel = formatEvaluatorLabel(h.evaluator, h.evaluatorId);
                 return `
                 <div class="tactical-panel rounded-2xl p-4 space-y-2">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-2">
+                      ${historyTop5Only || historySort === 'highest' ? `<span class="px-2 py-0.5 rounded bg-tactical-accent/20 text-tactical-accent text-[10px] font-mono font-bold">#${rankIdx + 1}</span>` : ''}
                       <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${h.mode === 'edital' ? 'bg-blue-500/20 text-blue-400' : 'bg-purple-500/20 text-purple-400'}">${h.mode}</span>
                       <span class="text-sm font-bold text-white">${escapeHtml(histStuName)}${h.studentCode ? ` (#${escapeHtml(h.studentCode)})` : ''}</span>
                       <span class="text-xs font-mono font-bold ${h.approved ? 'text-green-400' : 'text-red-400'}">${formatPct(h.finalScore)} — ${h.approved ? 'APROVADO' : 'REPROVADO'}</span>
@@ -1661,9 +2074,11 @@
                     <span class="text-[11px] text-zinc-500">${escapeHtml(h.date)}</span>
                   </div>
                   <p class="text-xs text-zinc-300 font-mono bg-tactical-bg p-2.5 rounded-xl border border-tactical-border break-words whitespace-pre-line">${escapeHtml(h.summary)}</p>
-                  <div class="flex justify-end gap-2">
-                    <button onclick="copyTextToClipboard(appState.history.find(x=>x.id==='${h.id}').summary,'Resumo copiado!')"
-                      class="px-3 py-1 rounded-lg bg-tactical-accent/15 hover:bg-tactical-accent/25 border border-tactical-accent/40 text-[11px] font-bold text-tactical-accent">Copiar Discord</button>
+                  <div class="flex flex-wrap justify-end gap-2">
+                    <button onclick="copyTextToClipboard(appState.history.find(x=>x.id==='${h.id}').summary,'Resumo simples copiado!')"
+                      class="px-3 py-1 rounded-lg bg-tactical-accent/10 hover:bg-tactical-accent/20 border border-tactical-accent/30 text-[11px] font-bold text-tactical-accent">Copiar Simples</button>
+                    <button onclick="copyTextToClipboard((appState.history.find(x=>x.id==='${h.id}').styledSummary || appState.history.find(x=>x.id==='${h.id}').summary),'Resumo estilizado copiado!')"
+                      class="px-3 py-1 rounded-lg bg-tactical-accent/20 hover:bg-tactical-accent/30 border border-tactical-accent/50 text-[11px] font-bold text-tactical-accent">Copiar Estilizado</button>
                     <button onclick="deleteHistoryItem('${h.id}')"
                       class="px-3 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-[11px] font-bold text-red-400">Excluir</button>
                   </div>
@@ -1679,8 +2094,42 @@
       if (mode === 'history') return;
       const r = computeEvaluation(stu, mode);
       const text = buildDiscordSummaryText(stu, mode, r);
-      copyTextToClipboard(text, 'Resumo copiado para o Discord!');
+      copyTextToClipboard(text, 'Resumo simples copiado!');
     }
+
+    function copyStyledDiscordSummary() {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      const mode = appState.currentTab;
+      if (mode === 'history') return;
+      const r = computeEvaluation(stu, mode);
+      const text = buildStyledDiscordSummaryText(stu, mode, r);
+      copyTextToClipboard(text, 'Resumo estilizado copiado para o Discord!');
+    }
+
+    // Atalho global de teclado: Barra de espaço inicia/pausa o último cronômetro ativo/focado
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) {
+          return;
+        }
+        const activeKeys = Object.keys(runningTimers);
+        let targetKey = null;
+        let targetPath = null;
+        if (lastFocusedTimer) {
+          targetKey = lastFocusedTimer.key;
+          targetPath = lastFocusedTimer.path;
+        } else if (activeKeys.length > 0) {
+          targetKey = activeKeys[0];
+          targetPath = runningTimers[targetKey].path;
+        }
+        if (targetKey && targetPath) {
+          e.preventDefault();
+          toggleTimer(targetKey, targetPath);
+        }
+      }
+    });
 
     function showToast(msg) {
       const el = document.getElementById('toast');
