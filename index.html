@@ -112,18 +112,26 @@
   <!-- BARRA DE MÚLTIPLOS ALUNOS & AÇÕES GLOBAIS                              -->
   <!-- ===================================================================== -->
   <section class="border-b border-[#262b36] bg-[#12141a]">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 space-y-3">
-      <div class="flex flex-col gap-3">
-        <!-- Formulário: Adicionar Aluno -->
-        <form onsubmit="addStudent(event)" class="flex flex-wrap items-center gap-2">
-          <input id="new-student-name" type="text" placeholder="Nome do aluno" required
-            class="flex-1 min-w-[160px] sm:max-w-[220px] px-3 py-2 rounded-xl bg-[#0f1115] border border-[#262b36] text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
-          <input id="new-student-id" type="text" placeholder="ID / Passaporte"
-            class="w-32 sm:w-36 px-3 py-2 rounded-xl bg-[#0f1115] border border-[#262b36] text-sm text-white font-mono placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 space-y-4">
 
-          <!-- Caixa com todas as patentes -->
+      <!-- Linha 1: Formulário de Adicionar Aluno -->
+      <form onsubmit="addStudent(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+        <div class="sm:col-span-5 flex flex-col gap-1">
+          <label for="new-student-name" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Nome do Aluno</label>
+          <input id="new-student-name" type="text" placeholder="Ex.: João Silva" required
+            class="h-10 w-full px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
+        </div>
+
+        <div class="sm:col-span-2 flex flex-col gap-1">
+          <label for="new-student-id" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Passaporte / ID</label>
+          <input id="new-student-id" type="text" placeholder="Ex.: 15105"
+            class="h-10 w-full px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-sm text-white font-mono placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
+        </div>
+
+        <div class="sm:col-span-3 flex flex-col gap-1">
+          <label for="new-student-rank" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Patente</label>
           <select id="new-student-rank"
-            class="px-3 py-2 rounded-xl bg-[#0f1115] border border-[#262b36] text-xs sm:text-sm text-white focus:outline-none focus:border-tactical-accent transition">
+            class="h-10 w-full px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-xs sm:text-sm text-white focus:outline-none focus:border-tactical-accent transition">
             <option value="">Selecione a patente...</option>
             <option value="Recruta">Recruta</option>
             <option value="Soldado">Soldado</option>
@@ -139,40 +147,49 @@
             <option value="Tenente-Coronel">Tenente-Coronel</option>
             <option value="Coronel">Coronel</option>
           </select>
+        </div>
 
+        <div class="sm:col-span-2">
           <button type="submit"
-            class="px-4 py-2 rounded-xl bg-tactical-accent hover:bg-tactical-accentHover text-black text-xs sm:text-sm font-bold transition whitespace-nowrap">
+            class="h-10 w-full px-4 rounded-xl bg-tactical-accent hover:bg-tactical-accentHover text-black text-xs sm:text-sm font-bold transition whitespace-nowrap flex items-center justify-center">
             + Adicionar
           </button>
-        </form>
+        </div>
+      </form>
 
-        <!-- Controles Globais: Avaliador (Nome + Passaporte), Nota de Corte e Discord -->
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-tactical-panel border border-[#262b36]">
-            <label for="input-evaluator" class="text-[11px] font-semibold uppercase tracking-wider text-tactical-muted whitespace-nowrap">Avaliador</label>
-            <input id="input-evaluator" type="text" placeholder="Nome" oninput="updateEvaluator(this.value)"
-              class="w-32 sm:w-40 px-2 py-0.5 rounded-lg bg-[#0f1115] border border-[#262b36] text-xs font-semibold text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
-            <input id="input-evaluator-id" type="text" placeholder="Passaporte" oninput="updateEvaluatorId(this.value)"
-              class="w-24 sm:w-28 px-2 py-0.5 rounded-lg bg-[#0f1115] border border-[#262b36] text-xs font-mono font-semibold text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
-          </div>
+      <!-- Linha 2: Controles Globais (Avaliador, Corte e Bônus/min) -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end pt-3 border-t border-[#262b36]/70">
+        <div class="md:col-span-5 flex flex-col gap-1">
+          <label for="input-evaluator" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Avaliador (Nome)</label>
+          <input id="input-evaluator" type="text" placeholder="Seu nome" oninput="updateEvaluator(this.value)"
+            class="h-10 w-full px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-sm font-medium text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
+        </div>
 
-          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-tactical-panel border border-[#262b36]">
-            <label for="input-min-pct" class="text-[11px] font-semibold uppercase tracking-wider text-tactical-muted whitespace-nowrap">Corte (%)</label>
+        <div class="md:col-span-3 flex flex-col gap-1">
+          <label for="input-evaluator-id" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Passaporte do Avaliador</label>
+          <input id="input-evaluator-id" type="text" placeholder="Ex.: 12345" oninput="updateEvaluatorId(this.value)"
+            class="h-10 w-full px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-sm font-mono font-medium text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 md:col-span-4">
+          <div class="flex flex-col gap-1">
+            <label for="input-min-pct" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Corte (%)</label>
             <input id="input-min-pct" type="number" min="0" max="100" step="1" oninput="updateMinPct(this.value)"
-              class="w-14 px-1.5 py-0.5 rounded-lg bg-[#0f1115] border border-[#262b36] text-xs font-mono font-bold text-tactical-accent text-center focus:outline-none focus:border-tactical-accent" />
+              class="h-10 w-full px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-sm font-mono font-bold text-tactical-accent text-center focus:outline-none focus:border-tactical-accent transition" />
           </div>
 
-          <button onclick="copyDiscordSummary()"
-            class="px-3 py-2 rounded-xl bg-tactical-accent/15 hover:bg-tactical-accent/25 border border-tactical-accent/40 text-xs font-bold text-tactical-accent transition">
-            Copiar Resumo Discord
-          </button>
+          <div class="flex flex-col gap-1">
+            <label for="input-bonus-per-min" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Bônus / min</label>
+            <input id="input-bonus-per-min" type="number" min="0" step="0.5" oninput="updateBonusPerMin(this.value)"
+              class="h-10 w-full px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-sm font-mono font-bold text-green-400 text-center focus:outline-none focus:border-tactical-accent transition" />
+          </div>
         </div>
       </div>
 
-      <!-- Chips de Alunos Ativos -->
-      <div class="flex items-center gap-2 overflow-x-auto pb-1">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 shrink-0 mr-1">Alunos:</span>
-        <div id="students-chips" class="flex items-center gap-2"></div>
+      <!-- Linha 3: Chips de Alunos Ativos -->
+      <div class="flex items-center gap-2.5 pt-3 border-t border-[#262b36]/70">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 shrink-0">Alunos</span>
+        <div id="students-chips" class="flex items-center gap-2 overflow-x-auto py-0.5 min-h-[34px]"></div>
       </div>
     </div>
   </section>
@@ -249,6 +266,7 @@
     let appState = {
       currentTab: 'edital',
       minPct: 70,
+      bonusPerMin: 5,
       evaluator: '',
       evaluatorId: '',
       activeStudentId: null,
@@ -306,6 +324,9 @@
             if (!Array.isArray(appState.students)) appState.students = [];
             if (!Array.isArray(appState.history)) appState.history = [];
             if (typeof appState.evaluatorId !== 'string') appState.evaluatorId = '';
+            if (appState.bonusPerMin === undefined || appState.bonusPerMin === null || isNaN(Number(appState.bonusPerMin))) {
+              appState.bonusPerMin = 5;
+            }
           }
         }
       } catch (e) {
@@ -356,6 +377,10 @@
       return Number(num || 0).toFixed(1).replace('.', ',') + '%';
     }
 
+    function formatPts(num) {
+      return Number(num || 0).toFixed(1).replace('.', ',');
+    }
+
     function calcCoursePercent(timeSec, avgSec) {
       if (timeSec <= 0 || avgSec <= 0) return 0;
       if (timeSec <= avgSec) return 100;
@@ -363,9 +388,11 @@
     }
 
     // =========================================================================
-    // CÁLCULO DA AVALIAÇÃO FINAL
+    // CÁLCULO DA AVALIAÇÃO FINAL (BÔNUS PROPORCIONAL POR SEGUNDO)
     // =========================================================================
     function computeEvaluation(stu, mode) {
+      const bpm = isNaN(Number(appState.bonusPerMin)) ? 5 : Number(appState.bonusPerMin);
+
       if (mode === 'edital') {
         const coursesRes = stu.edital.courses.map(c => {
           const avgSec = parseTimeToSeconds(c.avg);
@@ -403,7 +430,7 @@
           pBestSec = ps2; pUsedIndex = 2;
         }
         const extraSec = pBestSec > minSec ? pBestSec - minSec : 0;
-        const bonusPts = Math.floor(extraSec / 60) * 5;
+        const bonusPts = (extraSec / 60) * bpm;
         const pPct = minSec > 0 ? Math.min(100, (pBestSec / minSec) * 100) : 0;
 
         const baseItems = [...coursesRes.map(c => c.pct), rampPct];
@@ -440,18 +467,22 @@
 
         const motoExtra = motoSec > minSec ? motoSec - minSec : 0;
         const motoPct = motoSec >= minSec ? 100 : (minSec > 0 ? (motoSec / minSec) * 100 : 0);
-        const motoBonusPts = Math.floor(motoExtra / 60) * 5;
-        const motoBonusPct = (motoExtra / 60) * 5;
+        const motoBonusPct = (motoExtra / 60) * bpm;
+        const motoFinalPct = motoPct + motoBonusPct;
 
         const carExtra = carSec > minSec ? carSec - minSec : 0;
         const carPct = carSec >= minSec ? 100 : (minSec > 0 ? (carSec / minSec) * 100 : 0);
-        const carBonusPts = Math.floor(carExtra / 60) * 5;
-        const carBonusPct = (carExtra / 60) * 5;
+        const carBonusPct = (carExtra / 60) * bpm;
+        const carFinalPct = carPct + carBonusPct;
 
-        const bonusPts = motoBonusPts + carBonusPts;
+        const bonusPts = motoBonusPct + carBonusPct;
         const baseItems = [...coursesRes.map(c => c.pct), rampPct, motoPct, carPct];
         const baseAvg = baseItems.length > 0 ? baseItems.reduce((a, b) => a + b, 0) / baseItems.length : 0;
-        const finalScore = baseAvg + bonusPts;
+
+        const baseItemsWithProportionalBonus = [...coursesRes.map(c => c.pct), rampPct, motoFinalPct, carFinalPct];
+        const finalScore = baseItemsWithProportionalBonus.length > 0
+          ? baseItemsWithProportionalBonus.reduce((a, b) => a + b, 0) / baseItemsWithProportionalBonus.length
+          : 0;
         const approved = finalScore >= (Number(appState.minPct) || 0);
 
         return {
@@ -459,8 +490,8 @@
           courses: coursesRes,
           okRamps, totalRamps, rampPct,
           pursuitMinSec: minSec,
-          moto: { sec: motoSec, extraSec: motoExtra, pct: motoPct, bonusPts: motoBonusPts, bonusPct: motoBonusPct },
-          car: { sec: carSec, extraSec: carExtra, pct: carPct, bonusPts: carBonusPts, bonusPct: carBonusPct },
+          moto: { sec: motoSec, extraSec: motoExtra, pct: motoPct, bonusPts: motoBonusPct, bonusPct: motoBonusPct, finalPct: motoFinalPct },
+          car: { sec: carSec, extraSec: carExtra, pct: carPct, bonusPts: carBonusPct, bonusPct: carBonusPct, finalPct: carFinalPct },
           baseAvg, bonusPts, finalScore, approved
         };
       }
@@ -589,6 +620,13 @@
       renderFinalEvalOnly();
     }
 
+    function updateBonusPerMin(val) {
+      const num = parseFloat(val);
+      appState.bonusPerMin = isNaN(num) ? 0 : Math.max(0, num);
+      saveState();
+      renderAll();
+    }
+
     // =========================================================================
     // EDITAR / ADICIONAR / REMOVER PERCURSOS E RAMPAS
     // =========================================================================
@@ -679,7 +717,7 @@
     }
 
     // =========================================================================
-    // HISTÓRICO
+    // HISTÓRICO & RESUMO DISCORD
     // =========================================================================
     function buildDiscordSummaryText(stu, mode, r) {
       const statusTxt = r.approved ? 'APROVADO' : 'REPROVADO';
@@ -697,7 +735,7 @@
           lines.push(`• ${c.name}: ${formatSeconds(c.usedSec)} (${formatPct(c.pct)})`);
         });
       } else {
-        lines.push(`• Acompanhamento: ${formatSeconds(r.pursuit.bestSec)} (${r.pursuit.usedIndex ? r.pursuit.usedIndex + 'ª tent.' : '—'} | +${r.pursuit.bonusPts} pts)`);
+        lines.push(`• Acompanhamento: ${formatSeconds(r.pursuit.bestSec)} (${r.pursuit.usedIndex ? r.pursuit.usedIndex + 'ª tent.' : '—'} | +${formatPts(r.pursuit.bonusPts)} pts)`);
         r.courses.forEach(c => {
           lines.push(`• ${c.name}: ${formatSeconds(c.bestSec)} (${formatPct(c.pct)})`);
         });
@@ -778,6 +816,8 @@
       if (evalIdEl && evalIdEl.value !== (appState.evaluatorId || '')) evalIdEl.value = appState.evaluatorId || '';
       const minEl = document.getElementById('input-min-pct');
       if (minEl && minEl.value !== String(appState.minPct)) minEl.value = appState.minPct;
+      const bpmEl = document.getElementById('input-bonus-per-min');
+      if (bpmEl && bpmEl.value !== String(appState.bonusPerMin ?? 5)) bpmEl.value = appState.bonusPerMin ?? 5;
 
       const chipsEl = document.getElementById('students-chips');
       if (appState.students.length === 0) {
@@ -918,7 +958,7 @@
                 <label class="text-xs text-zinc-400">Mínimo:</label>
                 <input type="text" value="${escapeHtml(stu.edital.pursuit.min)}" oninput="onTimeInput('edital_pmin','edital.pursuit.min',this.value)"
                   class="w-16 px-2 py-1 rounded-lg bg-tactical-bg border border-tactical-border text-xs font-mono text-tactical-accent text-center focus:outline-none focus:border-tactical-accent" />
-                <span class="text-xs font-bold text-green-400">+${r.pursuit.bonusPts} pts bônus</span>
+                <span class="text-xs font-bold text-green-400">+${formatPts(r.pursuit.bonusPts)} pts bônus</span>
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -952,12 +992,12 @@
                 <label class="text-xs text-zinc-400">Mínimo:</label>
                 <input type="text" value="${escapeHtml(stu.cser.pursuitMin)}" oninput="onTimeInput('cser_pmin','cser.pursuitMin',this.value)"
                   class="w-16 px-2 py-1 rounded-lg bg-tactical-bg border border-tactical-border text-xs font-mono text-tactical-accent text-center focus:outline-none focus:border-tactical-accent" />
-                <span class="text-xs font-bold text-green-400">+${r.bonusPts} pts bônus</span>
+                <span class="text-xs font-bold text-green-400">+${formatPts(r.bonusPts)} pts bônus</span>
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="p-3 rounded-xl bg-tactical-bg border border-tactical-border space-y-2">
-                <div class="flex justify-between text-xs font-bold text-zinc-300"><span>Moto</span><span class="text-tactical-accent font-mono">${formatPct(r.moto.pct)} (+${r.moto.bonusPts} pts)</span></div>
+                <div class="flex justify-between text-xs font-bold text-zinc-300"><span>Moto</span><span class="text-tactical-accent font-mono">${formatPct(r.moto.finalPct)} (+${formatPct(r.moto.bonusPct)})</span></div>
                 <input id="input-${km}" type="text" placeholder="00:00" value="${escapeHtml(stu.cser.pursuitMoto)}" oninput="onTimeInput('${km}','cser.pursuitMoto',this.value)"
                   class="w-full px-2 py-1.5 rounded-lg bg-tactical-panel border border-tactical-border text-sm font-mono font-bold text-white text-center focus:outline-none focus:border-tactical-accent" />
                 <div class="flex gap-1">
@@ -966,7 +1006,7 @@
                 </div>
               </div>
               <div class="p-3 rounded-xl bg-tactical-bg border border-tactical-border space-y-2">
-                <div class="flex justify-between text-xs font-bold text-zinc-300"><span>Carro</span><span class="text-tactical-accent font-mono">${formatPct(r.car.pct)} (+${r.car.bonusPts} pts)</span></div>
+                <div class="flex justify-between text-xs font-bold text-zinc-300"><span>Carro</span><span class="text-tactical-accent font-mono">${formatPct(r.car.finalPct)} (+${formatPct(r.car.bonusPct)})</span></div>
                 <input id="input-${kc}" type="text" placeholder="00:00" value="${escapeHtml(stu.cser.pursuitCar)}" oninput="onTimeInput('${kc}','cser.pursuitCar',this.value)"
                   class="w-full px-2 py-1.5 rounded-lg bg-tactical-panel border border-tactical-border text-sm font-mono font-bold text-white text-center focus:outline-none focus:border-tactical-accent" />
                 <div class="flex gap-1">
@@ -1001,15 +1041,19 @@
             </div>
             <p class="text-xs text-zinc-400">
               Média Base: <strong class="text-white font-mono">${formatPct(r.baseAvg)}</strong> •
-              Bônus: <strong class="text-green-400 font-mono">+${r.bonusPts} pts</strong> •
+              Bônus: <strong class="text-green-400 font-mono">+${formatPts(r.bonusPts)} pts</strong> •
               Corte: <strong class="text-tactical-accent font-mono">${appState.minPct}%</strong>
             </p>
           </div>
-          <div class="flex items-center gap-3">
+          <div class="flex flex-wrap items-center gap-3">
             <div class="text-right">
               <div class="text-[10px] uppercase font-bold text-zinc-400">Nota Final</div>
               <div class="text-2xl sm:text-3xl font-extrabold font-mono text-tactical-accent">${formatPct(r.finalScore)}</div>
             </div>
+            <button onclick="copyDiscordSummary()"
+              class="px-4 py-2.5 rounded-xl bg-tactical-accent/15 hover:bg-tactical-accent/25 border border-tactical-accent/40 text-xs font-bold text-tactical-accent transition whitespace-nowrap">
+              Copiar Resumo Discord
+            </button>
             <button onclick="saveToHistory()" class="px-4 py-2.5 rounded-xl bg-tactical-accent hover:bg-tactical-accentHover text-black text-xs font-bold transition whitespace-nowrap">
               Salvar no Histórico
             </button>
@@ -1074,9 +1118,6 @@
         </section>`;
     }
 
-    // =========================================================================
-    // RESUMO DISCORD
-    // =========================================================================
     function copyDiscordSummary() {
       const stu = getActiveStudent();
       if (!stu) return;
