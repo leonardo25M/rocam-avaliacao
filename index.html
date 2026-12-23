@@ -126,7 +126,7 @@
 
       <!-- Linha 1: Formulário de Adicionar Aluno -->
       <form onsubmit="addStudent(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-        <div class="sm:col-span-4 flex flex-col gap-1">
+        <div class="sm:col-span-5 flex flex-col gap-1">
           <label for="new-student-name" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Nome do Aluno</label>
           <input id="new-student-name" type="text" placeholder="Ex.: João Silva" required
             class="h-10 w-full px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
@@ -138,13 +138,7 @@
             class="h-10 w-full px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-sm text-white font-mono placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
         </div>
 
-        <div class="sm:col-span-2 flex flex-col gap-1">
-          <label for="new-student-discord" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">ID Discord (opc.)</label>
-          <input id="new-student-discord" type="text" placeholder="Ex.: 1234567890"
-            class="h-10 w-full px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-sm text-white font-mono placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
-        </div>
-
-        <div class="sm:col-span-2 flex flex-col gap-1">
+        <div class="sm:col-span-3 flex flex-col gap-1">
           <label for="new-student-rank" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Patente</label>
           <select id="new-student-rank"
             class="h-10 w-full px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-xs sm:text-sm text-white focus:outline-none focus:border-tactical-accent transition">
@@ -175,16 +169,18 @@
 
       <!-- Linha 2: Controles Globais (Avaliador, Corte e Bônus/min) -->
       <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end pt-3 border-t border-[#262b36]/70">
-        <div class="md:col-span-5 flex flex-col gap-1">
-          <label for="input-evaluator" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Avaliador (Nome)</label>
-          <input id="input-evaluator" type="text" placeholder="Seu nome" oninput="updateEvaluator(this.value)"
-            class="h-10 w-full px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-sm font-medium text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
-        </div>
-
-        <div class="md:col-span-3 flex flex-col gap-1">
-          <label for="input-evaluator-id" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Passaporte do Avaliador</label>
-          <input id="input-evaluator-id" type="text" placeholder="Ex.: 12345" oninput="updateEvaluatorId(this.value)"
-            class="h-10 w-full px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-sm font-mono font-medium text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
+        <div class="md:col-span-8 flex flex-col gap-1">
+          <label for="select-evaluator" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Avaliador</label>
+          <div class="flex items-center gap-2">
+            <select id="select-evaluator" onchange="onSelectEvaluator(this.value)"
+              class="h-10 flex-1 px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-xs sm:text-sm text-white focus:outline-none focus:border-tactical-accent transition">
+              <option value="">Selecione o avaliador...</option>
+            </select>
+            <button type="button" onclick="openEvaluatorModal()"
+              class="h-10 px-3.5 rounded-xl bg-[#0f1115] hover:bg-zinc-800 border border-[#262b36] text-xs font-bold text-tactical-accent transition whitespace-nowrap">
+              Gerenciar
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5 md:col-span-4">
@@ -341,6 +337,36 @@
         <button onclick="saveQuestionModal()"
           class="px-4 py-2 rounded-xl bg-tactical-accent hover:bg-tactical-accentHover text-black text-xs font-bold transition">
           Salvar Pergunta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Gerenciar Avaliadores -->
+  <div id="evaluator-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md tactical-panel rounded-2xl p-5 space-y-4 tactical-glow">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm font-bold text-white">Gerenciar Avaliadores</h3>
+        <button onclick="closeEvaluatorModal()" class="text-zinc-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+
+      <form onsubmit="addEvaluatorFromModal(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+        <input id="ev-modal-name" type="text" placeholder="Nome do avaliador" required
+          class="sm:col-span-6 h-9 px-3 rounded-xl bg-tactical-bg border border-tactical-border text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent" />
+        <input id="ev-modal-id" type="text" placeholder="Passaporte (opc.)"
+          class="sm:col-span-3 h-9 px-3 rounded-xl bg-tactical-bg border border-tactical-border text-xs font-mono text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent" />
+        <button type="submit"
+          class="sm:col-span-3 h-9 px-3 rounded-xl bg-tactical-accent hover:bg-tactical-accentHover text-black text-xs font-bold transition">
+          + Add
+        </button>
+      </form>
+
+      <div id="ev-modal-list" class="max-h-60 overflow-y-auto space-y-1.5 pt-1"></div>
+
+      <div class="flex justify-end pt-2 border-t border-tactical-border">
+        <button onclick="closeEvaluatorModal()"
+          class="px-4 py-2 rounded-xl bg-tactical-bg hover:bg-zinc-800 border border-tactical-border text-xs font-semibold text-zinc-300 transition">
+          Fechar
         </button>
       </div>
     </div>
@@ -610,6 +636,7 @@
       soundEnabled: true,
       evaluator: '',
       evaluatorId: '',
+      evaluators: [],
       activeStudentId: null,
       students: [],
       history: []
@@ -681,6 +708,7 @@
             appState = Object.assign(appState, parsed);
             if (!Array.isArray(appState.students)) appState.students = [];
             if (!Array.isArray(appState.history)) appState.history = [];
+            if (!Array.isArray(appState.evaluators)) appState.evaluators = [];
             if (typeof appState.evaluatorId !== 'string') appState.evaluatorId = '';
             if (typeof appState.soundEnabled !== 'boolean') appState.soundEnabled = true;
             if (appState.bonusPerMin === undefined || appState.bonusPerMin === null || isNaN(Number(appState.bonusPerMin))) {
@@ -971,21 +999,19 @@
       e.preventDefault();
       const nameEl = document.getElementById('new-student-name');
       const idEl = document.getElementById('new-student-id');
-      const discordEl = document.getElementById('new-student-discord');
       const rankEl = document.getElementById('new-student-rank');
       const name = nameEl.value.trim();
       if (!name) return;
       const rank = rankEl ? rankEl.value : '';
-      const discordId = discordEl ? discordEl.value.trim() : '';
-      const stu = createStudent(name, idEl.value.trim(), rank, discordId);
+      const stu = createStudent(name, idEl.value.trim(), rank, '');
       appState.students.push(stu);
       appState.activeStudentId = stu.id;
       nameEl.value = '';
       idEl.value = '';
-      if (discordEl) discordEl.value = '';
       if (rankEl) rankEl.value = '';
       saveState();
       renderAll();
+      nameEl.focus();
       showToast(`Aluno "${formatStudentName(stu)}" adicionado!`);
     }
 
@@ -1015,10 +1041,101 @@
       saveState();
     }
 
-    function updateMinPct(val) {
-      appState.minPct = Math.max(0, Math.min(100, Number(val) || 0));
+    function renderEvaluatorSelect() {
+      const sel = document.getElementById('select-evaluator');
+      if (!sel) return;
+      const list = Array.isArray(appState.evaluators) ? appState.evaluators : [];
+      const currentVal = formatEvaluatorLabel(appState.evaluator, appState.evaluatorId);
+      let opts = '<option value="">Selecione o avaliador...</option>';
+      list.forEach((ev, idx) => {
+        const label = formatEvaluatorLabel(ev.name, ev.code);
+        const selected = (label === currentVal && currentVal !== '') ? 'selected' : '';
+        opts += `<option value="${idx}" ${selected}>${escapeHtml(label)}</option>`;
+      });
+      sel.innerHTML = opts;
+    }
+
+    function onSelectEvaluator(idxStr) {
+      if (idxStr === '' || idxStr === null || idxStr === undefined) {
+        appState.evaluator = '';
+        appState.evaluatorId = '';
+      } else {
+        const ev = appState.evaluators[Number(idxStr)];
+        if (ev) {
+          appState.evaluator = ev.name || '';
+          appState.evaluatorId = ev.code || '';
+        }
+      }
       saveState();
-      renderFinalEvalOnly();
+    }
+
+    function openEvaluatorModal() {
+      renderEvaluatorModalList();
+      const modal = document.getElementById('evaluator-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => {
+        const input = document.getElementById('ev-modal-name');
+        if (input) input.focus();
+      }, 40);
+    }
+
+    function closeEvaluatorModal() {
+      const modal = document.getElementById('evaluator-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function addEvaluatorFromModal(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById('ev-modal-name');
+      const idEl = document.getElementById('ev-modal-id');
+      const name = nameEl.value.trim();
+      const code = idEl.value.trim();
+      if (!name) return;
+      if (!Array.isArray(appState.evaluators)) appState.evaluators = [];
+      appState.evaluators.push({ id: 'ev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name, code });
+      appState.evaluator = name;
+      appState.evaluatorId = code;
+      nameEl.value = '';
+      idEl.value = '';
+      saveState();
+      renderEvaluatorSelect();
+      renderEvaluatorModalList();
+      nameEl.focus();
+      showToast(`Avaliador "${formatEvaluatorLabel(name, code)}" adicionado!`);
+    }
+
+    function removeEvaluatorById(id) {
+      const removed = (appState.evaluators || []).find(ev => ev.id === id);
+      appState.evaluators = (appState.evaluators || []).filter(ev => ev.id !== id);
+      if (removed && appState.evaluator === removed.name && appState.evaluatorId === (removed.code || '')) {
+        appState.evaluator = '';
+        appState.evaluatorId = '';
+      }
+      saveState();
+      renderEvaluatorSelect();
+      renderEvaluatorModalList();
+      showToast('Avaliador removido.');
+    }
+
+    function renderEvaluatorModalList() {
+      const listEl = document.getElementById('ev-modal-list');
+      if (!listEl) return;
+      const list = Array.isArray(appState.evaluators) ? appState.evaluators : [];
+      if (list.length === 0) {
+        listEl.innerHTML = '<div class="text-xs text-zinc-500 text-center py-4 bg-tactical-bg rounded-xl border border-tactical-border">Nenhum avaliador cadastrado.</div>';
+        return;
+      }
+      listEl.innerHTML = list.map(ev => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-tactical-bg border border-tactical-border">
+          <span class="text-xs font-semibold text-white truncate">${escapeHtml(formatEvaluatorLabel(ev.name, ev.code))}</span>
+          <button type="button" onclick="removeEvaluatorById('${ev.id}')" title="Remover avaliador"
+            class="px-2 py-0.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-[11px] font-bold text-red-400">
+            Remover
+          </button>
+        </div>
+      `).join('');
     }
 
     function updateBonusPerMin(val) {
@@ -1676,7 +1793,7 @@
       const evalEl = document.getElementById('input-evaluator');
       if (evalEl && evalEl.value !== (appState.evaluator || '')) evalEl.value = appState.evaluator || '';
       const evalIdEl = document.getElementById('input-evaluator-id');
-      if (evalIdEl && evalIdEl.value !== (appState.evaluatorId || '')) evalIdEl.value = appState.evaluatorId || '';
+      renderEvaluatorSelect();
       const minEl = document.getElementById('input-min-pct');
       if (minEl && minEl.value !== String(appState.minPct)) minEl.value = appState.minPct;
       const bpmEl = document.getElementById('input-bonus-per-min');
