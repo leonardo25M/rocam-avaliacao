@@ -1519,9 +1519,6 @@
       }
 
       lines.push(`• Aproveitamento Final: ${formatPct(r.finalScore)} — ${statusTxt}`);
-      if (stu.notes && stu.notes.trim()) {
-        lines.push(`• Observações: ${stu.notes.trim()}`);
-      }
       const evalLabel = formatEvaluatorLabel(appState.evaluator, appState.evaluatorId);
       if (evalLabel) {
         lines.push(`• Avaliador: ${evalLabel}`);
@@ -1534,12 +1531,11 @@
       const emojiStatus = r.approved ? '✅ **APROVADO**' : '❌ **REPROVADO**';
       const displayName = formatStudentName(stu);
       const studentLabel = stu.code ? `${displayName} (\`#${stu.code}\`)` : displayName;
-      const mention = stu.discordId && stu.discordId.trim() ? ` • <@${stu.discordId.trim()}>` : '';
       const modeTitle = mode === 'edital' ? 'EDITAL ROCAM' : 'CSER ROCAM';
       const dateNow = new Date().toLocaleString('pt-BR');
       const lines = [
         `## 🛡️ RESULTADO — ${modeTitle}`,
-        `> **Candidato:** ${studentLabel}${mention}`,
+        `> **Candidato:** ${studentLabel}`,
         `> **Status:** ${emojiStatus}  |  **Nota Final:** \`${formatPct(r.finalScore)}\``,
         `> **Data/Hora:** ${dateNow}`,
         `\`\`\``
@@ -1564,9 +1560,6 @@
       }
       lines.push(`\`\`\``);
 
-      if (stu.notes && stu.notes.trim()) {
-        lines.push(`📝 **Observações:** ${stu.notes.trim()}`);
-      }
       const evalLabel = formatEvaluatorLabel(appState.evaluator, appState.evaluatorId);
       if (evalLabel) {
         lines.push(`👮 **Avaliador:** ${evalLabel}`);
@@ -1589,8 +1582,6 @@
         studentName: stu.name,
         studentRank: stu.rank || '',
         studentCode: stu.code || '',
-        discordId: stu.discordId || '',
-        notes: stu.notes || '',
         evaluator: appState.evaluator || '',
         evaluatorId: appState.evaluatorId || '',
         finalScore: r.finalScore,
@@ -1693,7 +1684,6 @@
         ctx.font = '18px monospace';
         const subMeta = [];
         if (stu.code) subMeta.push(`ID/Passaporte: #${stu.code}`);
-        if (stu.discordId) subMeta.push(`Discord: ${stu.discordId}`);
         subMeta.push(new Date().toLocaleString('pt-BR'));
         ctx.fillText(subMeta.join('  •  '), 175, 168);
 
@@ -1745,16 +1735,6 @@
           ctx.fillText(`Acomp. Moto:  ${formatSeconds(r.moto.sec)} (${formatPct(r.moto.finalPct)})`, 460, y);
         } else {
           ctx.fillText(`Acomp.: ${formatSeconds(r.pursuit.bestSec)} (+${formatPts(r.pursuit.bonusPts)} pts bônus)`, 460, y);
-        }
-
-        if (stu.notes && stu.notes.trim()) {
-          ctx.fillStyle = '#a1a1aa';
-          ctx.font = 'bold 14px Inter, sans-serif';
-          ctx.fillText('OBSERVAÇÕES:', 60, 500);
-          ctx.fillStyle = '#d4d4d8';
-          ctx.font = '18px Inter, sans-serif';
-          const shortNote = stu.notes.trim().slice(0, 95) + (stu.notes.trim().length > 95 ? '...' : '');
-          ctx.fillText(shortNote, 60, 528);
         }
 
         ctx.save();
@@ -2053,23 +2033,6 @@
             </div>
           </section>`;
       }
-
-      // 5. OBSERVAÇÕES & DISCORD ID
-      html += `
-        <section class="tactical-panel rounded-2xl p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div class="md:col-span-4 space-y-1">
-            <label class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">ID do Discord (Opcional)</label>
-            <input type="text" value="${escapeHtml(stu.discordId || '')}" oninput="updateStudentDiscord(this.value)"
-              placeholder="Ex.: 123456789012345678"
-              class="w-full h-10 px-3 rounded-xl bg-tactical-bg border border-tactical-border text-xs font-mono text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent" />
-          </div>
-          <div class="md:col-span-8 space-y-1">
-            <label class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Observações do Avaliador</label>
-            <input type="text" value="${escapeHtml(stu.notes || '')}" oninput="updateStudentNotes(this.value)"
-              placeholder="Anotações sobre postura, modulação, pilotagem..."
-              class="w-full h-10 px-3 rounded-xl bg-tactical-bg border border-tactical-border text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent" />
-          </div>
-        </section>`;
 
       workspace.innerHTML = html;
       renderFinalEvalOnly();
