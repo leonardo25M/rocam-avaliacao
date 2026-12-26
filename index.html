@@ -74,9 +74,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- ===================================================================== -->
-  <!-- CABEÇALHO                                                             -->
-  <!-- ===================================================================== -->
+  <!-- CABEÇALHO -->
   <header class="sticky top-0 z-40 bg-[#0f1115]/95 backdrop-blur-md border-b border-[#262b36]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
@@ -92,26 +90,26 @@
       </div>
 
       <!-- Abas Principais -->
-      <nav class="flex items-center gap-1 bg-tactical-panel p-1 rounded-xl border border-tactical-border shrink-0">
+      <nav class="flex flex-wrap items-center gap-1 bg-tactical-panel p-1 rounded-xl border border-tactical-border shrink-0">
         <button id="tab-home" onclick="switchTab('home')"
-          class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
+          class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
           Início
         </button>
         <button id="tab-edital" onclick="switchTab('edital')"
-          class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
+          class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
           Edital ROCAM
         </button>
         <button id="tab-cser" onclick="switchTab('cser')"
-          class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
+          class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
           CSER ROCAM
         </button>
         <button id="tab-history" onclick="switchTab('history')"
-          class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
+          class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
           Histórico
         </button>
-        <button id="tab-questions" onclick="switchTab('questions')"
-          class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
-          Gerenciar Perguntas
+        <button id="tab-manage" onclick="switchTab('manage')"
+          class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
+          Gerenciar
         </button>
       </nav>
     </div>
@@ -122,10 +120,8 @@
     </div>
   </header>
 
-  <!-- ===================================================================== -->
-  <!-- BARRA DE MÚLTIPLOS ALUNOS & AÇÕES GLOBAIS                              -->
-  <!-- ===================================================================== -->
-  <section id="student-controls-bar" class="border-b border-[#262b36] bg-[#12141a]">
+  <!-- BARRA DE MÚLTIPLOS ALUNOS (APENAS EM EDITAL E CSER) -->
+  <section id="student-controls-bar" class="hidden border-b border-[#262b36] bg-[#12141a]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 space-y-4">
 
       <!-- Linha 1: Formulário de Adicionar Aluno -->
@@ -171,34 +167,11 @@
         </div>
       </form>
 
-      <!-- Linha 2: Controles Globais (Avaliador, Corte e Bônus/min) -->
+      <!-- Linha 2: Avaliador(es) -->
       <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end pt-3 border-t border-[#262b36]/70">
-        <div class="md:col-span-8 flex flex-col gap-1">
-          <label for="select-evaluator" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Avaliador</label>
-          <div class="flex items-center gap-2">
-            <select id="select-evaluator" onchange="onSelectEvaluator(this.value)"
-              class="h-10 flex-1 px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-xs sm:text-sm text-white focus:outline-none focus:border-tactical-accent transition">
-              <option value="">Selecione o avaliador...</option>
-            </select>
-            <button type="button" onclick="openEvaluatorModal()"
-              class="h-10 px-3.5 rounded-xl bg-[#0f1115] hover:bg-zinc-800 border border-[#262b36] text-xs font-bold text-tactical-accent transition whitespace-nowrap">
-              Gerenciar
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5 md:col-span-4">
-          <div class="flex flex-col gap-1">
-            <label for="input-min-pct" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Corte (%)</label>
-            <input id="input-min-pct" type="number" min="0" max="100" step="1" oninput="updateMinPct(this.value)"
-              class="h-10 w-full px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-sm font-mono font-bold text-tactical-accent text-center focus:outline-none focus:border-tactical-accent transition" />
-          </div>
-
-          <div class="flex flex-col gap-1">
-            <label for="input-bonus-per-min" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Bônus / min</label>
-            <input id="input-bonus-per-min" type="number" min="0" step="0.5" oninput="updateBonusPerMin(this.value)"
-              class="h-10 w-full px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-sm font-mono font-bold text-green-400 text-center focus:outline-none focus:border-tactical-accent transition" />
-          </div>
+        <div class="md:col-span-12 flex flex-col gap-1.5">
+          <label class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Avaliador(es)</label>
+          <div id="evaluators-select-list" class="space-y-2"></div>
         </div>
       </div>
 
@@ -222,9 +195,7 @@
     </div>
   </section>
 
-  <!-- ===================================================================== -->
-  <!-- CONTEÚDO PRINCIPAL                                                     -->
-  <!-- ===================================================================== -->
+  <!-- CONTEÚDO PRINCIPAL -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
 
     <!-- Estado Vazio -->
@@ -233,22 +204,22 @@
       <p class="text-sm text-tactical-muted">Adicione um aluno na barra superior para iniciar a avaliação.</p>
     </div>
 
-    <!-- Área Dinâmica: Perguntas (topo), Percursos, Rampas, Acompanhamento -->
+    <!-- Área Dinâmica -->
     <div id="workspace-sections" class="space-y-6"></div>
 
     <!-- Card de Avaliação Final Detalhado -->
-    <section id="final-eval-card" class="tactical-panel rounded-2xl p-5 sm:p-6 tactical-glow"></section>
+    <section id="final-eval-card" class="hidden tactical-panel rounded-2xl p-5 sm:p-6 tactical-glow"></section>
 
   </main>
 
   <!-- Rodapé Discreto -->
   <footer class="border-t border-[#262b36] py-4 mt-4">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-zinc-500">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-zinc-500">
       <span>ROCAM — Sistema de Avaliação (Edital & CSER)</span>
-      <div class="flex flex-wrap items-center justify-center gap-3">
+      <div class="flex items-center gap-3">
         <span>Atalho: <kbd class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-mono">Espaço</kbd> inicia/pausa o último cronômetro • Salvamento local ativo</span>
         <button id="btn-sound-toggle" onclick="toggleSound()" title="Ativar/Desativar alerta sonoro"
-          class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-tactical-border bg-tactical-bg text-tactical-accent hover:bg-zinc-800 transition shrink-0 whitespace-nowrap">
+          class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-tactical-border bg-tactical-bg text-tactical-accent hover:bg-zinc-800 transition shrink-0 whitespace-nowrap">
           🔊 ON
         </button>
       </div>
@@ -258,7 +229,7 @@
   <!-- Toast de Notificação -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-tactical-panel border border-tactical-accent/40 text-xs sm:text-sm font-semibold text-white shadow-2xl"></div>
 
-  <!-- Modal de Edição de Nome (Lápis de Percurso/Rampa) -->
+  <!-- Modal de Edição de Nome -->
   <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
     <div class="w-full max-w-sm tactical-panel rounded-2xl p-5 space-y-4 tactical-glow">
       <div class="flex items-center justify-between gap-2">
@@ -292,9 +263,9 @@
       <div class="space-y-3">
         <div class="space-y-1">
           <label for="qm-type" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Tipo da Pergunta</label>
-          <select id="qm-type" onchange="toggleQuestionModalType()"
-            class="w-full px-3 py-2 rounded-xl bg-tactical-bg border border-tactical-border text-xs sm:text-sm text-white focus:outline-none focus:border-tactical-accent transition">
-            <option value="text">Gabarito Escrito (frase certa)</option>
+          <select id="qm-type" onchange="toggleQuestionModalType(this.value)"
+            class="w-full px-3 py-2 rounded-xl bg-tactical-bg border border-tactical-border text-xs sm:text-sm text-white focus:outline-none focus:border-tactical-accent">
+            <option value="written">Gabarito Escrito (frase certa)</option>
             <option value="multiple">Múltipla Escolha (A, B, C, D)</option>
           </select>
         </div>
@@ -305,13 +276,13 @@
             class="w-full px-3 py-2 rounded-xl bg-tactical-bg border border-tactical-border text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition resize-y"></textarea>
         </div>
 
-        <div id="qm-edital-fields" class="space-y-1">
-          <label for="qm-answer" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Gabarito Doutrinário</label>
+        <div id="qm-written-fields" class="space-y-1">
+          <label for="qm-answer" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Gabarito Escrito (frase certa)</label>
           <textarea id="qm-answer" rows="3" placeholder="Digite a resposta esperada (gabarito)..."
             class="w-full px-3 py-2 rounded-xl bg-tactical-bg border border-tactical-border text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition resize-y"></textarea>
         </div>
 
-        <div id="qm-cser-fields" class="hidden space-y-2">
+        <div id="qm-multiple-fields" class="hidden space-y-2">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Alternativas (A, B, C, D)</div>
           <div class="grid grid-cols-1 gap-2">
             <div class="flex items-center gap-2">
@@ -392,23 +363,39 @@
   </div>
 
   <script>
-    // =========================================================================
-    // ESTADO GLOBAL, PERGUNTAS PADRÃO & CONFIGURAÇÃO
-    // =========================================================================
     const STORAGE_KEY = 'rocam_eval_state_v3';
     const runningTimers = {};
     let historyFilter = 'all';
-    let historySort = 'recent'; // 'recent' | 'highest' | 'lowest'
+    let historySort = 'recent';
     let historyTop5Only = false;
     let historySearch = '';
+    let manageMode = 'edital';
     let editModalCallback = null;
     let showQuestionsSection = true;
     let showQuestionsGabarito = true;
-    let questionModalCtx = null; // { mode, idx }
-    let questionsManagerMode = 'edital'; // 'edital' | 'cser'
-    let lastFocusedTimer = null; // { key, path }
+    let questionModalCtx = null;
+    let lastFocusedTimer = null;
     const pursuitMinAlerted = {};
 
+    const DEFAULT_SUMMARY_TEMPLATE =
+`{aluno} — {nota} ({status})
+{perguntas}
+• Rampas: {rampas}
+{acompanhamento}
+{percursos}
+• Aproveitamento Final: {nota} — {status}
+• Avaliador(es): {avaliador}
+• Data e Hora: {data}`;
+
+    const DEFAULT_EDITAL_COURSES = [
+      { name: 'Percurso 1', avg: '01:54' },
+      { name: 'Percurso 2', avg: '01:44' }
+    ];
+    const DEFAULT_CSER_COURSES = [
+      { name: 'Percurso Praia', avg: '01:35' },
+      { name: 'Percurso Trilhos', avg: '01:47' }
+    ];
+    const DEFAULT_EDITAL_RAMPS = ['Rampa 1', 'Rampa 2', 'Rampa 3', 'Rampa 4', 'Rampa 5'];
     const DEFAULT_CSER_RAMPS = [
       'Rampa 1', 'Rampa 2', 'Rampa 3', 'Rampa 4', 'Rampa 5',
       'Rampa 6', 'Rampa 7', 'Rampa 8', 'Rampa 9', 'Rampa 10',
@@ -416,192 +403,64 @@
     ];
 
     const DEFAULT_EDITAL_QUESTIONS = [
-      {
-        q: 'Qual é o brado oficial da ROCAM?',
-        answer: '“ROCAM! Ágeis na rua, implacáveis no combate!”'
-      },
-      {
-        q: 'Em uma situação de acompanhamento, qual posição a equipe da ROCAM nunca deve assumir?',
-        answer: 'A equipe da ROCAM nunca deverá assumir a posição terciária durante um acompanhamento.'
-      },
-      {
-        q: 'Caso você esteja participando de um acompanhamento e venha a sofrer uma queda, qual procedimento deverá ser adotado?',
-        answer: 'Deverá informar imediatamente via rádio o QTA e o motivo da queda, deixando o acompanhamento. Os demais integrantes que não sofreram queda deverão continuar normalmente.'
-      },
-      {
-        q: 'Em quais situações a unidade da ROCAM possui prioridade para assumir a posição primária em um acompanhamento?',
-        answer: 'A ROCAM possui prioridade na posição primária quando o acompanhamento envolver uma motocicleta ou quando não houver nenhuma unidade QRV disponível para prestar apoio.'
-      },
-      {
-        q: 'Quantos pilotos são necessários para compor uma unidade completa da ROCAM?',
-        answer: 'São necessárias três ROCAM para compor uma unidade completa.'
-      },
-      {
-        q: 'Durante um acompanhamento, o veículo suspeito reduz a velocidade e você percebe uma oportunidade de posicionar sua motocicleta à frente para impedir sua passagem. Como você deve proceder?',
-        answer: 'Não deverá utilizar a motocicleta para bloquear a passagem do veículo. A ROCAM não pode realizar roadblock durante acompanhamentos.'
-      },
-      {
-        q: 'Durante um acompanhamento em andamento, havendo três pilotos graduados da ROCAM na ocorrência, um superior ingressa na frequência de rádio, identifica excesso de comunicação e determina que a equipe realize QTA. Diante dessa determinação, qual procedimento deverá ser adotado?',
-        answer: 'A unidade deverá realizar o QTA do acompanhamento, acatando a determinação do superior. A hierarquia deve ser respeitada e as ordens superiores devem ser cumpridas.'
-      },
-      {
-        q: 'Em uma situação de Código 5, qual deve ser a função do policial da ROCAM durante a ocorrência?',
-        answer: 'O policial da ROCAM não deverá desembarcar da motocicleta. Deverá permanecer em circulação nas proximidades da área solicitada, mantendo-se em condições de prestar apoio de forma rápida e eficiente, caso seja necessário.'
-      },
-      {
-        q: 'Durante um acompanhamento, após toda a sua equipe realizar QTA, você permanece sozinho na ocorrência. O condutor do veículo para e oferece uma quantia em dinheiro para que você o deixe ir embora com todos os ilícitos. Diante dessa situação, como você deve proceder?',
-        answer: 'Deverá recusar imediatamente qualquer tipo de suborno, prosseguir com a ocorrência conforme os procedimentos estabelecidos e comunicar a tentativa de corrupção às autoridades competentes. É estritamente proibida qualquer forma de corrupção dentro da PMC ou da ROCAM.'
-      },
-      {
-        q: 'Caso haja apenas um policial da ROCAM em atividade, como ele deverá proceder para iniciar um Código 0 ou iniciar o patrulhamento?',
-        answer: 'Somente pilotos devidamente formados estão autorizados a acompanhar uma QSV.'
-      }
+      { q: 'Qual é o brado oficial da ROCAM?', type: 'written', answer: '“ROCAM! Ágeis na rua, implacáveis no combate!”' },
+      { q: 'Em uma situação de acompanhamento, qual posição a equipe da ROCAM nunca deve assumir?', type: 'written', answer: 'A equipe da ROCAM nunca deverá assumir a posição terciária durante um acompanhamento.' },
+      { q: 'Caso você esteja participando de um acompanhamento e venha a sofrer uma queda, qual procedimento deverá ser adotado?', type: 'written', answer: 'Deverá informar imediatamente via rádio o QTA e o motivo da queda, deixando o acompanhamento. Os demais integrantes que não sofreram queda deverão continuar normalmente.' },
+      { q: 'Em quais situações a unidade da ROCAM possui prioridade para assumir a posição primária em um acompanhamento?', type: 'written', answer: 'A ROCAM possui prioridade na posição primária quando o acompanhamento envolver uma motocicleta ou quando não houver nenhuma unidade QRV disponível para prestar apoio.' },
+      { q: 'Quantos pilotos são necessários para compor uma unidade completa da ROCAM?', type: 'written', answer: 'São necessárias três ROCAM para compor uma unidade completa.' },
+      { q: 'Durante um acompanhamento, o veículo suspeito reduz a velocidade e você percebe uma oportunidade de posicionar sua motocicleta à frente para impedir sua passagem. Como você deve proceder?', type: 'written', answer: 'Não deverá utilizar a motocicleta para bloquear a passagem do veículo. A ROCAM não pode realizar roadblock durante acompanhamentos.' },
+      { q: 'Durante um acompanhamento em andamento, havendo três pilotos graduados da ROCAM na ocorrência, um superior ingressa na frequência de rádio, identifica excesso de comunicação e determina que a equipe realize QTA. Diante dessa determinação, qual procedimento deverá ser adotado?', type: 'written', answer: 'A unidade deverá realizar o QTA do acompanhamento, acatando a determinação do superior. A hierarquia deve ser respeitada e as ordens superiores devem ser cumpridas.' },
+      { q: 'Em uma situação de Código 5, qual deve ser a função do policial da ROCAM durante a ocorrência?', type: 'written', answer: 'O policial da ROCAM não deverá desembarcar da motocicleta. Deverá permanecer em circulação nas proximidades da área solicitada, mantendo-se em condições de prestar apoio de forma rápida e eficiente, caso seja necessário.' },
+      { q: 'Durante um acompanhamento, após toda a sua equipe realizar QTA, você permanece sozinho na ocorrência. O condutor do veículo para e oferece uma quantia em dinheiro para que você o deixe ir embora com todos os ilícitos. Diante dessa situação, como você deve proceder?', type: 'written', answer: 'Deverá recusar imediatamente qualquer tipo de suborno, prosseguir com a ocorrência conforme os procedimentos estabelecidos e comunicar a tentativa de corrupção às autoridades competentes. É estritamente proibida qualquer forma de corrupção dentro da PMC ou da ROCAM.' },
+      { q: 'Caso haja apenas um policial da ROCAM em atividade, como ele deverá proceder para iniciar um Código 0 ou iniciar o patrulhamento?', type: 'written', answer: 'Somente pilotos devidamente formados estão autorizados a acompanhar uma QSV.' }
     ];
 
     const DEFAULT_CSER_QUESTIONS = [
-      {
-        q: 'Qual é o percentual mínimo de aproveitamento geral exigido em todas as etapas do processo seletivo para aprovação no CSER?',
-        options: ['75%', '80%', '85%', '90%'],
-        correct: 1
-      },
-      {
-        q: 'Quais são os únicos cargos autorizados a realizar a Avaliação de Consistência Operacional e aplicar bonificações, penalidades ou observações durante o CSER?',
-        options: ['Qualquer Piloto Elite já formado', 'Gestor, Sub-Gestor e Supervisor', 'Comando Geral da PMC e Instrutor Auxiliar', 'Apenas o Gestor da ROCAM'],
-        correct: 1
-      },
-      {
-        q: 'Sobre a hierarquia e autoridade do Piloto Elite dentro da unidade, assinale a alternativa CORRETA:',
-        options: [
-          'O Piloto Elite assume o comando sobre qualquer Supervisor em ocorrências de COD5.',
-          'O Piloto Elite possui prioridade operacional, porém não possui autoridade superior ao Supervisor.',
-          'O Piloto Elite pode aplicar punições disciplinares diretas a Pilotos Probatórios.',
-          'O Piloto Elite responde apenas ao Gestor, sendo isento da hierarquia de supervisão.'
-        ],
-        correct: 1
-      },
-      {
-        q: 'Durante um acompanhamento intenso, o rádio fica congestionado, informações são alteradas repentinamente e um avaliador começa a cobrar decisões rápidas em tom elevado. Segundo a estrutura do CSER, o que está sendo aplicado?',
-        options: [
-          'Penalidade disciplinar por falha de modulação',
-          'Fator Pressão Psicológica (sobrecarga de rádio, alteração de cenários e pressão verbal)',
-          'Critério de reprovação imediata por descontrole',
-          'Avaliação exclusiva de pilotagem técnica'
-        ],
-        correct: 1
-      },
-      {
-        q: 'Qual das alternativas abaixo NÃO faz parte das 4 etapas avaliativas principais listadas no módulo "Etapas do Curso"?',
-        options: [
-          'Conhecimento Operacional',
-          'Pilotagem Técnica',
-          'Comunicação e Modulação',
-          'Abordagem de Rotina e Revista Veicular'
-        ],
-        correct: 3
-      },
-      {
-        q: 'Nos treinamentos práticos de "Percursos e Rampas", quais são os dois circuitos oficiais e a quantidade total de rampas avaliadas?',
-        options: [
-          'Percurso Praia (Corredor Estreito) e Percurso Trilhos (Velocidade Controlada), com 15 rampas.',
-          'Percurso Porto e Percurso Esgoto, com 12 rampas.',
-          'Percurso Praia e Percurso Galpão, com 10 rampas.',
-          'Percurso Trilhos e Percurso Del Perro, com 15 rampas.'
-        ],
-        correct: 0
-      },
-      {
-        q: 'Você está em patrulhamento como Piloto Elite e um Piloto Probatório comete um erro de posicionamento durante um cerco. Qual deve ser a sua atitude conforme as diretrizes internas?',
-        options: [
-          'Assumir a frente cortando a linha dele e repreendê-lo no rádio aberto para dar exemplo.',
-          'Manter a postura exemplar, auxiliar o operador com inteligência operacional e preservar a organização da unidade sem agir por ego.',
-          'Abandonar o acompanhamento para reportar imediatamente a falha ao Supervisor.',
-          'Assumir o comando total da operação e ordenar que o probatório retorne ao batalhão.'
-        ],
-        correct: 1
-      },
-      {
-        q: 'Qual das opções abaixo é uma atribuição permitida ao Piloto Elite conforme o manual?',
-        options: [
-          'Alterar os critérios de pontuação do CSER',
-          'Patrulhar sozinho e assumir operações na ausência de um Supervisor',
-          'Remover patentes de operadores incompatíveis',
-          'Dispensar o uso do fardamento oficial em serviço'
-        ],
-        correct: 1
-      },
-      {
-        q: 'Em relação aos percursos oficiais, qual característica técnica é exigida especificamente no "Percurso Trilhos"?',
-        options: [
-          'Salto contínuo em alta velocidade',
-          'Corredor estreito',
-          'Velocidade controlada',
-          'Acompanhamento em dupla sincronizada'
-        ],
-        correct: 2
-      },
-      {
-        q: 'Qual conjunto de comportamentos é classificado expressamente como "Conduta Incompatível" e pode resultar na remoção da patente Elite pela Coordenação?',
-        options: [
-          'Falha mecânica na viatura, queda em rampa difícil e pedido de apoio',
-          'Ego excessivo, brincadeiras em operação, descontrole emocional e abuso operacional',
-          'Assumir operação sem Supervisor, patrulhar sozinho e moldar estratégia',
-          'Sugerir posicionamento tático, auxiliar em treinamentos e liderar COD5'
-        ],
-        correct: 1
-      },
-      {
-        q: 'O que o uso do Fardamento Oficial Elite ROCAM (Padrão ou VIP) representa dentro da corporação?',
-        options: [
-          'Isenção de regras gerais da PMC e liberdade total de ação',
-          'Responsabilidade, prestígio, liderança e confiança operacional',
-          'Apenas antiguidade dentro da divisão de motocicletas',
-          'Autoridade administrativa sobre os demais setores'
-        ],
-        correct: 1
-      },
-      {
-        q: 'Durante uma perseguição de alto risco (COD5), você é o primário como Piloto Elite, mas perde o visual momentaneamente após uma rampa. Qual é a conduta esperada na etapa de Comunicação e Modulação?',
-        options: [
-          'Manter silêncio no rádio até recuperar o visual para não demonstrar falha.',
-          'Comunicar de forma clara, objetiva e profissional a perda do visual, última direção conhecida e coordenar o reposicionamento da equipe.',
-          'Passar a modulação para o último piloto da fila sem informar a direção.',
-          'Acelerar sem critério ignorando o controle emocional para compensar o atraso.'
-        ],
-        correct: 1
-      },
-      {
-        q: 'Qual é o verdadeiro propósito do CSER descrito nas Considerações Finais do manual?',
-        options: [
-          'Formar pilotos rápidos para vencer perseguições individuais.',
-          'Criar um grupo fechado com privilégios dentro da PMC.',
-          'Selecionar operadores capazes de liderar, decidir sob pressão, sustentar postura operacional e representar o mais alto padrão da ROCAM.',
-          'Substituir a função dos Supervisores nas ocorrências diárias.'
-        ],
-        correct: 2
-      },
-      {
-        q: 'Além da habilidade de pilotagem, quais são os 4 pilares citados logo na Introdução do CSER que definem um Piloto Elite?',
-        options: [
-          'Velocidade, agressividade, autonomia e hierarquia',
-          'Liderança, tomada de decisão, profissionalismo e capacidade de operar sob extrema pressão',
-          'Modulação, cerco, patrulhamento solo e instrução',
-          'Disciplina, tempo de casa, fardamento e controle de rádio'
-        ],
-        correct: 1
-      },
-      {
-        q: 'Se durante o curso um candidato apresentar excelente desempenho nas 15 rampas e nos percursos, mas demonstrar falta de postura e desrespeito às diretrizes internas, o que ocorre?',
-        options: [
-          'Ele é aprovado normalmente, pois a pilotagem técnica tem peso maior.',
-          'Ele ganha bonificação operacional pelas rampas e compensa a falha disciplinar.',
-          'Ele sofre penalidades disciplinares ou até eliminação imediata, pois a avaliação exige consistência operacional e postura em todas as frentes.',
-          'Ele recebe o Fardamento Padrão em vez do VIP.'
-        ],
-        correct: 2
-      }
+      { q: 'Qual é o percentual mínimo de aproveitamento geral exigido em todas as etapas do processo seletivo para aprovação no CSER?', type: 'multiple', options: ['75%', '80%', '85%', '90%'], correct: 1 },
+      { q: 'Quais são os únicos cargos autorizados a realizar a Avaliação de Consistência Operacional e aplicar bonificações, penalidades ou observações durante o CSER?', type: 'multiple', options: ['Qualquer Piloto Elite já formado', 'Gestor, Sub-Gestor e Supervisor', 'Comando Geral da PMC e Instrutor Auxiliar', 'Apenas o Gestor da ROCAM'], correct: 1 },
+      { q: 'Sobre a hierarquia e autoridade do Piloto Elite dentro da unidade, assinale a alternativa CORRETA:', type: 'multiple', options: ['O Piloto Elite assume o comando sobre qualquer Supervisor em ocorrências de COD5.', 'O Piloto Elite possui prioridade operacional, porém não possui autoridade superior ao Supervisor.', 'O Piloto Elite pode aplicar punições disciplinares diretas a Pilotos Probatórios.', 'O Piloto Elite responde apenas ao Gestor, sendo isento da hierarquia de supervisão.'], correct: 1 },
+      { q: 'Durante um acompanhamento intenso, o rádio fica congestionado, informações são alteradas repentinamente e um avaliador começa a cobrar decisões rápidas em tom elevado. Segundo a estrutura do CSER, o que está sendo aplicado?', type: 'multiple', options: ['Penalidade disciplinar por falha de modulação', 'Fator Pressão Psicológica (sobrecarga de rádio, alteração de cenários e pressão verbal)', 'Critério de reprovação imediata por descontrole', 'Avaliação exclusiva de pilotagem técnica'], correct: 1 },
+      { q: 'Qual das alternativas abaixo NÃO faz parte das 4 etapas avaliativas principais listadas no módulo "Etapas do Curso"?', type: 'multiple', options: ['Conhecimento Operacional', 'Pilotagem Técnica', 'Comunicação e Modulação', 'Abordagem de Rotina e Revista Veicular'], correct: 3 },
+      { q: 'Nos treinamentos práticos de "Percursos e Rampas", quais são os dois circuitos oficiais e a quantidade total de rampas avaliadas?', type: 'multiple', options: ['Percurso Praia (Corredor Estreito) e Percurso Trilhos (Velocidade Controlada), com 15 rampas.', 'Percurso Porto e Percurso Esgoto, com 12 rampas.', 'Percurso Praia e Percurso Galpão, com 10 rampas.', 'Percurso Trilhos e Percurso Del Perro, com 15 rampas.'], correct: 0 },
+      { q: 'Você está em patrulhamento como Piloto Elite e um Piloto Probatório comete um erro de posicionamento durante um cerco. Qual deve ser a sua atitude conforme as diretrizes internas?', type: 'multiple', options: ['Assumir a frente cortando a linha dele e repreendê-lo no rádio aberto para dar exemplo.', 'Manter a postura exemplar, auxiliar o operador com inteligência operacional e preservar a organização da unidade sem agir por ego.', 'Abandonar o acompanhamento para reportar imediatamente a falha ao Supervisor.', 'Assumir o comando total da operação e ordenar que o probatório retorne ao batalhão.'], correct: 1 },
+      { q: 'Qual das opções abaixo é uma atribuição permitida ao Piloto Elite conforme o manual?', type: 'multiple', options: ['Alterar os critérios de pontuação do CSER', 'Patrulhar sozinho e assumir operações na ausência de um Supervisor', 'Remover patentes de operadores incompatíveis', 'Dispensar o uso do fardamento oficial em serviço'], correct: 1 },
+      { q: 'Em relação aos percursos oficiais, qual característica técnica é exigida especificamente no "Percurso Trilhos"?', type: 'multiple', options: ['Salto contínuo em alta velocidade', 'Corredor estreito', 'Velocidade controlada', 'Acompanhamento em dupla sincronizada'], correct: 2 },
+      { q: 'Qual conjunto de comportamentos é classificado expressamente como "Conduta Incompatível" e pode resultar na remoção da patente Elite pela Coordenação?', type: 'multiple', options: ['Falha mecânica na viatura, queda em rampa difícil e pedido de apoio', 'Ego excessivo, brincadeiras em operação, descontrole emocional e abuso operacional', 'Assumir operação sem Supervisor, patrulhar sozinho e moldar estratégia', 'Sugerir posicionamento tático, auxiliar em treinamentos e liderar COD5'], correct: 1 },
+      { q: 'O que o uso do Fardamento Oficial Elite ROCAM (Padrão ou VIP) representa dentro da corporação?', type: 'multiple', options: ['Isenção de regras gerais da PMC e liberdade total de ação', 'Responsabilidade, prestígio, liderança e confiança operacional', 'Apenas antiguidade dentro da divisão de motocicletas', 'Autoridade administrativa sobre os demais setores'], correct: 1 },
+      { q: 'Durante uma perseguição de alto risco (COD5), você é o primário como Piloto Elite, mas perde o visual momentaneamente após uma rampa. Qual é a conduta esperada na etapa de Comunicação e Modulação?', type: 'multiple', options: ['Manter silêncio no rádio até recuperar o visual para não demonstrar falha.', 'Comunicar de forma clara, objetiva e profissional a perda do visual, última direção conhecida e coordenar o reposicionamento da equipe.', 'Passar a modulação para o último piloto da fila sem informar a direção.', 'Acelerar sem critério ignorando o controle emocional para compensar o atraso.'], correct: 1 },
+      { q: 'Qual é o verdadeiro propósito do CSER descrito nas Considerações Finais do manual?', type: 'multiple', options: ['Formar pilotos rápidos para vencer perseguições individuais.', 'Criar um grupo fechado com privilégios dentro da PMC.', 'Selecionar operadores capazes de liderar, decidir sob pressão, sustentar postura operacional e representar o mais alto padrão da ROCAM.', 'Substituir a função dos Supervisores nas ocorrências diárias.'], correct: 2 },
+      { q: 'Além da habilidade de pilotagem, quais são os 4 pilares citados logo na Introdução do CSER que definem um Piloto Elite?', type: 'multiple', options: ['Velocidade, agressividade, autonomia e hierarquia', 'Liderança, tomada de decisão, profissionalismo e capacidade de operar sob extrema pressão', 'Modulação, cerco, patrulhamento solo e instrução', 'Disciplina, tempo de casa, fardamento e controle de rádio'], correct: 1 },
+      { q: 'Se durante o curso um candidato apresentar excelente desempenho nas 15 rampas e nos percursos, mas demonstrar falta de postura e desrespeito às diretrizes internas, o que ocorre?', type: 'multiple', options: ['Ele é aprovado normalmente, pois a pilotagem técnica tem peso maior.', 'Ele ganha bonificação operacional pelas rampas e compensa a falha disciplinar.', 'Ele sofre penalidades disciplinares ou até eliminação imediata, pois a avaliação exige consistência operacional e postura em todas as frentes.', 'Ele recebe o Fardamento Padrão em vez do VIP.'], correct: 2 }
     ];
 
-    // Web Audio API (Beep / Alerta sonoro opcional)
+    let appState = {
+      currentTab: 'home',
+      minPct: 70,
+      bonusPerMin: 5,
+      soundEnabled: true,
+      evaluator: '',
+      evaluatorId: '',
+      selectedEvaluators: [''],
+      evaluators: [],
+      summaryTemplate: DEFAULT_SUMMARY_TEMPLATE,
+      courseBank: {
+        edital: DEFAULT_EDITAL_COURSES.map(c => ({ ...c })),
+        cser: DEFAULT_CSER_COURSES.map(c => ({ ...c }))
+      },
+      rampBank: {
+        edital: [...DEFAULT_EDITAL_RAMPS],
+        cser: [...DEFAULT_CSER_RAMPS]
+      },
+      questionBank: {
+        edital: DEFAULT_EDITAL_QUESTIONS.map(q => ({ ...q })),
+        cser: DEFAULT_CSER_QUESTIONS.map(q => ({ ...q, options: [...q.options] }))
+      },
+      activeStudentId: null,
+      students: [],
+      history: []
+    };
+
+    // Web Audio API
     let audioCtx = null;
     function playBeep(freq = 880, duration = 0.08, volume = 0.08) {
       if (!appState.soundEnabled) return;
@@ -618,9 +477,7 @@
         gain.connect(audioCtx.destination);
         osc.start();
         osc.stop(audioCtx.currentTime + duration);
-      } catch (e) {
-        // silencia erros de autoplay
-      }
+      } catch (e) {}
     }
 
     function playDoubleBeep() {
@@ -642,105 +499,82 @@
       if (!btn) return;
       if (appState.soundEnabled) {
         btn.textContent = '🔊 ON';
-        btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold border border-tactical-accent/40 bg-tactical-accent/15 text-tactical-accent hover:bg-tactical-accent/25 transition shrink-0 whitespace-nowrap';
+        btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold border border-tactical-accent/40 bg-tactical-accent/15 text-tactical-accent hover:bg-tactical-accent/25 transition shrink-0 whitespace-nowrap';
       } else {
         btn.textContent = '🔇 OFF';
-        btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold border border-tactical-border bg-tactical-bg text-zinc-500 hover:text-white transition shrink-0 whitespace-nowrap';
+        btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold border border-tactical-border bg-tactical-bg text-zinc-500 hover:text-white transition shrink-0 whitespace-nowrap';
       }
     }
 
-    let appState = {
-      currentTab: 'home',
-      minPct: 70,
-      bonusPerMin: 5,
-      soundEnabled: true,
-      evaluator: '',
-      evaluatorId: '',
-      evaluators: [],
-      activeStudentId: null,
-      students: [],
-      history: [],
-      questionBank: {
-        edital: null,
-        cser: null
+    function ensureBanks() {
+      if (!appState.courseBank) appState.courseBank = {};
+      if (!Array.isArray(appState.courseBank.edital) || appState.courseBank.edital.length === 0) {
+        appState.courseBank.edital = DEFAULT_EDITAL_COURSES.map(c => ({ ...c }));
       }
-    };
-
-    function cloneQuestionTemplate(q, defaultMode) {
-      const isMultiple = q.type === 'multiple' || (!q.type && Array.isArray(q.options) && q.options.length > 0 && defaultMode === 'cser');
-      if (isMultiple) {
-        return {
-          type: 'multiple',
-          q: q.q || '',
-          options: Array.isArray(q.options) ? [...q.options] : ['', '', '', ''],
-          correct: Number(q.correct) || 0,
-          status: null
-        };
+      if (!Array.isArray(appState.courseBank.cser) || appState.courseBank.cser.length === 0) {
+        appState.courseBank.cser = DEFAULT_CSER_COURSES.map(c => ({ ...c }));
       }
-      return {
-        type: 'text',
-        q: q.q || '',
-        answer: q.answer || '',
-        status: null
-      };
-    }
-
-    function ensureQuestionBank() {
-      if (!appState.questionBank || typeof appState.questionBank !== 'object') {
-        appState.questionBank = { edital: null, cser: null };
+      if (!appState.rampBank) appState.rampBank = {};
+      if (!Array.isArray(appState.rampBank.edital) || appState.rampBank.edital.length === 0) {
+        appState.rampBank.edital = [...DEFAULT_EDITAL_RAMPS];
       }
+      if (!Array.isArray(appState.rampBank.cser) || appState.rampBank.cser.length === 0) {
+        appState.rampBank.cser = [...DEFAULT_CSER_RAMPS];
+      }
+      if (!appState.questionBank) appState.questionBank = {};
       if (!Array.isArray(appState.questionBank.edital) || appState.questionBank.edital.length === 0) {
-        appState.questionBank.edital = DEFAULT_EDITAL_QUESTIONS.map(q => cloneQuestionTemplate(q, 'edital'));
+        appState.questionBank.edital = DEFAULT_EDITAL_QUESTIONS.map(q => ({ ...q }));
       }
       if (!Array.isArray(appState.questionBank.cser) || appState.questionBank.cser.length === 0) {
-        appState.questionBank.cser = DEFAULT_CSER_QUESTIONS.map(q => cloneQuestionTemplate(q, 'cser'));
+        appState.questionBank.cser = DEFAULT_CSER_QUESTIONS.map(q => ({ ...q, options: [...q.options] }));
+      }
+      if (typeof appState.summaryTemplate !== 'string' || !appState.summaryTemplate.trim()) {
+        appState.summaryTemplate = DEFAULT_SUMMARY_TEMPLATE;
       }
     }
 
-    function createStudent(name, idCode = '', rank = '', discordId = '') {
-      ensureQuestionBank();
+    function cloneQuestion(q) {
+      const type = q.type || (Array.isArray(q.options) ? 'multiple' : 'written');
+      if (type === 'multiple') {
+        return { q: q.q || '', type: 'multiple', options: Array.isArray(q.options) ? [...q.options] : ['', '', '', ''], correct: Number(q.correct) || 0, status: null };
+      }
+      return { q: q.q || '', type: 'written', answer: q.answer || '', status: null };
+    }
+
+    function createStudent(name, idCode = '', rank = '') {
+      ensureBanks();
       const uid = 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       return {
         id: uid,
         name: name.trim(),
         code: (idCode || '').trim(),
         rank: (rank || '').trim(),
-        discordId: (discordId || '').trim(),
-        notes: '',
         edital: {
-          courses: [
-            { name: 'Percurso 1', avg: '01:54', t1: '', t2: '' },
-            { name: 'Percurso 2', avg: '01:44', t1: '', t2: '' }
-          ],
-          ramps: [1, 2, 3, 4, 5].map(i => ({ name: `Rampa ${i}`, status: null })),
+          courses: appState.courseBank.edital.map(c => ({ name: c.name, avg: c.avg, t1: '', t2: '' })),
+          ramps: appState.rampBank.edital.map(n => ({ name: n, status: null })),
           pursuit: { min: '02:00', t1: '', t2: '' },
-          questions: appState.questionBank.edital.map(q => cloneQuestionTemplate(q, 'edital'))
+          questions: appState.questionBank.edital.map(cloneQuestion)
         },
         cser: {
-          courses: [
-            { name: 'Percurso Praia', avg: '01:35', t1: '', t2: '' },
-            { name: 'Percurso Trilhos', avg: '01:47', t1: '', t2: '' }
-          ],
-          ramps: DEFAULT_CSER_RAMPS.map(n => ({ name: n, status: null })),
+          courses: appState.courseBank.cser.map(c => ({ name: c.name, avg: c.avg, t1: '', t2: '' })),
+          ramps: appState.rampBank.cser.map(n => ({ name: n, status: null })),
           pursuitMin: '03:00',
           pursuitMoto: '',
           pursuitCar: '',
-          questions: appState.questionBank.cser.map(q => cloneQuestionTemplate(q, 'cser'))
+          questions: appState.questionBank.cser.map(cloneQuestion)
         }
       };
     }
 
     function ensureStudentQuestions(stu) {
-      ensureQuestionBank();
-      if (typeof stu.discordId !== 'string') stu.discordId = '';
-      if (typeof stu.notes !== 'string') stu.notes = '';
+      ensureBanks();
       if (!stu.edital) stu.edital = {};
       if (!Array.isArray(stu.edital.questions) || stu.edital.questions.length === 0) {
-        stu.edital.questions = appState.questionBank.edital.map(q => cloneQuestionTemplate(q, 'edital'));
+        stu.edital.questions = appState.questionBank.edital.map(cloneQuestion);
       }
       if (!stu.cser) stu.cser = {};
       if (!Array.isArray(stu.cser.questions) || stu.cser.questions.length === 0) {
-        stu.cser.questions = appState.questionBank.cser.map(q => cloneQuestionTemplate(q, 'cser'));
+        stu.cser.questions = appState.questionBank.cser.map(cloneQuestion);
       }
     }
 
@@ -771,20 +605,19 @@
             if (appState.bonusPerMin === undefined || appState.bonusPerMin === null || isNaN(Number(appState.bonusPerMin))) {
               appState.bonusPerMin = 5;
             }
-            ensureQuestionBank();
+            ensureBanks();
             appState.students.forEach(ensureStudentQuestions);
           }
         }
       } catch (e) {
         console.warn('Erro ao carregar localStorage:', e);
       }
-      ensureQuestionBank();
-      // Sempre inicia na aba principal (Início / Visão Geral), sem aluno e sem avaliador pré-selecionados
-      // Os alunos já preenchidos permanecem salvos no localStorage (chips de Alunos)
+      // Sempre abre na tela inicial limpa, mantendo alunos e histórico salvos
       appState.currentTab = 'home';
       appState.activeStudentId = null;
       appState.evaluator = '';
       appState.evaluatorId = '';
+      appState.selectedEvaluators = [''];
     }
 
     function saveState() {
@@ -799,9 +632,16 @@
       return appState.students.find(s => s.id === appState.activeStudentId) || null;
     }
 
-    // =========================================================================
-    // PARSER & FORMATAÇÃO DE TEMPO / PORCENTAGEM
-    // =========================================================================
+    // PARSER & MÁSCARA DE TEMPO
+    function formatTimeMask(val) {
+      const digits = String(val || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.length <= 2) return digits;
+      const mins = digits.slice(0, digits.length - 2);
+      const secs = digits.slice(-2);
+      return `${mins}:${secs}`;
+    }
+
     function parseTimeToSeconds(val) {
       if (val === null || val === undefined) return 0;
       const s = String(val).trim().replace(',', '.');
@@ -823,14 +663,6 @@
       return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
     }
 
-    // Máscara automática de tempo: ao digitar apenas números (ex: 155 -> 1:55, 0155 -> 01:55)
-    function formatTimeMask(val) {
-      const digits = String(val || '').replace(/\D/g, '').slice(0, 4);
-      if (!digits) return '';
-      if (digits.length <= 2) return digits;
-      return `${digits.slice(0, -2)}:${digits.slice(-2)}`;
-    }
-
     function formatPct(num) {
       return Number(num || 0).toFixed(1).replace('.', ',') + '%';
     }
@@ -845,9 +677,7 @@
       return (avgSec / timeSec) * 100;
     }
 
-    // =========================================================================
-    // CÁLCULO DA AVALIAÇÃO FINAL
-    // =========================================================================
+    // CÁLCULO DA AVALIAÇÃO
     function computeEvaluation(stu, mode) {
       ensureStudentQuestions(stu);
       const bpm = isNaN(Number(appState.bonusPerMin)) ? 5 : Number(appState.bonusPerMin);
@@ -863,18 +693,12 @@
           const avgSec = parseTimeToSeconds(c.avg);
           const s1 = parseTimeToSeconds(c.t1);
           const s2 = parseTimeToSeconds(c.t2);
-          let bestSec = 0;
-          let usedIndex = 0;
+          let bestSec = 0, usedIndex = 0;
           if (s1 > 0 && s2 > 0) {
-            if (s1 <= s2) { bestSec = s1; usedIndex = 1; }
-            else { bestSec = s2; usedIndex = 2; }
-          } else if (s1 > 0) {
-            bestSec = s1; usedIndex = 1;
-          } else if (s2 > 0) {
-            bestSec = s2; usedIndex = 2;
-          }
-          const pct = calcCoursePercent(bestSec, avgSec);
-          return { name: c.name, avgSec, s1, s2, bestSec, usedIndex, pct };
+            if (s1 <= s2) { bestSec = s1; usedIndex = 1; } else { bestSec = s2; usedIndex = 2; }
+          } else if (s1 > 0) { bestSec = s1; usedIndex = 1; }
+          else if (s2 > 0) { bestSec = s2; usedIndex = 2; }
+          return { name: c.name, avgSec, s1, s2, bestSec, usedIndex, pct: calcCoursePercent(bestSec, avgSec) };
         });
 
         const totalRamps = stu.edital.ramps.length;
@@ -884,16 +708,11 @@
         const minSec = parseTimeToSeconds(stu.edital.pursuit.min) || 120;
         const ps1 = parseTimeToSeconds(stu.edital.pursuit.t1);
         const ps2 = parseTimeToSeconds(stu.edital.pursuit.t2);
-        let pBestSec = 0;
-        let pUsedIndex = 0;
+        let pBestSec = 0, pUsedIndex = 0;
         if (ps1 > 0 && ps2 > 0) {
-          if (ps1 >= ps2) { pBestSec = ps1; pUsedIndex = 1; }
-          else { pBestSec = ps2; pUsedIndex = 2; }
-        } else if (ps1 > 0) {
-          pBestSec = ps1; pUsedIndex = 1;
-        } else if (ps2 > 0) {
-          pBestSec = ps2; pUsedIndex = 2;
-        }
+          if (ps1 >= ps2) { pBestSec = ps1; pUsedIndex = 1; } else { pBestSec = ps2; pUsedIndex = 2; }
+        } else if (ps1 > 0) { pBestSec = ps1; pUsedIndex = 1; }
+        else if (ps2 > 0) { pBestSec = ps2; pUsedIndex = 2; }
         const extraSec = pBestSec > minSec ? pBestSec - minSec : 0;
         const bonusPts = (extraSec / 60) * bpm;
         const pPct = minSec > 0 ? Math.min(100, (pBestSec / minSec) * 100) : 0;
@@ -902,15 +721,11 @@
         if (answeredQuestions > 0) baseItems.push(questionPct);
         const baseAvg = baseItems.length > 0 ? baseItems.reduce((a, b) => a + b, 0) / baseItems.length : 0;
         const finalScore = baseAvg + bonusPts;
-        const approved = finalScore >= (Number(appState.minPct) || 0);
-
         return {
-          mode: 'edital',
-          courses: coursesRes,
-          okRamps, totalRamps, rampPct,
+          mode: 'edital', courses: coursesRes, okRamps, totalRamps, rampPct,
           okQuestions, totalQuestions, answeredQuestions, questionPct,
           pursuit: { minSec, s1: ps1, s2: ps2, bestSec: pBestSec, usedIndex: pUsedIndex, extraSec, bonusPts, pct: pPct },
-          baseAvg, bonusPts, finalScore, approved
+          baseAvg, bonusPts, finalScore, approved: finalScore >= (Number(appState.minPct) || 0)
         };
       } else {
         const coursesRes = stu.cser.courses.map(c => {
@@ -920,8 +735,7 @@
           const annulled1 = s2 > 0;
           const usedSec = annulled1 ? s2 : s1;
           const usedIndex = annulled1 ? 2 : (s1 > 0 ? 1 : 0);
-          const pct = calcCoursePercent(usedSec, avgSec);
-          return { name: c.name, avgSec, s1, s2, usedSec, usedIndex, annulled1, pct };
+          return { name: c.name, avgSec, s1, s2, usedSec, usedIndex, annulled1, pct: calcCoursePercent(usedSec, avgSec) };
         });
 
         const totalRamps = stu.cser.ramps.length;
@@ -931,7 +745,6 @@
         const minSec = parseTimeToSeconds(stu.cser.pursuitMin) || 180;
         const motoSec = parseTimeToSeconds(stu.cser.pursuitMoto);
         const carSec = parseTimeToSeconds(stu.cser.pursuitCar);
-
         const motoExtra = motoSec > minSec ? motoSec - minSec : 0;
         const motoPct = motoSec >= minSec ? 100 : (minSec > 0 ? (motoSec / minSec) * 100 : 0);
         const motoBonusPct = (motoExtra / 60) * bpm;
@@ -949,27 +762,20 @@
 
         const baseItemsWithBonus = [...coursesRes.map(c => c.pct), rampPct, motoFinalPct, carFinalPct];
         if (answeredQuestions > 0) baseItemsWithBonus.push(questionPct);
-        const finalScore = baseItemsWithBonus.length > 0
-          ? baseItemsWithBonus.reduce((a, b) => a + b, 0) / baseItemsWithBonus.length
-          : 0;
-        const approved = finalScore >= (Number(appState.minPct) || 0);
+        const finalScore = baseItemsWithBonus.length > 0 ? baseItemsWithBonus.reduce((a, b) => a + b, 0) / baseItemsWithBonus.length : 0;
 
         return {
-          mode: 'cser',
-          courses: coursesRes,
-          okRamps, totalRamps, rampPct,
+          mode: 'cser', courses: coursesRes, okRamps, totalRamps, rampPct,
           okQuestions, totalQuestions, answeredQuestions, questionPct,
           pursuitMinSec: minSec,
           moto: { sec: motoSec, extraSec: motoExtra, pct: motoPct, bonusPts: motoBonusPct, bonusPct: motoBonusPct, finalPct: motoFinalPct },
           car: { sec: carSec, extraSec: carExtra, pct: carPct, bonusPts: carBonusPct, bonusPct: carBonusPct, finalPct: carFinalPct },
-          baseAvg, bonusPts, finalScore, approved
+          baseAvg, bonusPts, finalScore, approved: finalScore >= (Number(appState.minPct) || 0)
         };
       }
     }
 
-    // =========================================================================
     // CRONÔMETROS
-    // =========================================================================
     function getNested(obj, path) {
       return path.split('.').reduce((acc, k) => (acc ? acc[k] : undefined), obj);
     }
@@ -1024,7 +830,6 @@
               }
             }
           }
-
           renderFinalEvalOnly();
         }, 250)
       };
@@ -1052,17 +857,13 @@
         delete runningTimers[key];
       }
       const masked = formatTimeMask(val);
-      if (inputEl && inputEl.value !== masked) {
-        inputEl.value = masked;
-      }
+      if (inputEl) inputEl.value = masked;
       setNested(stu, path, masked);
       saveState();
       renderFinalEvalOnly();
     }
 
-    // =========================================================================
-    // CONTROLES GLOBAIS & ALUNOS
-    // =========================================================================
+    // NAVEGAÇÃO & ALUNOS
     function switchTab(tab) {
       appState.currentTab = tab;
       saveState();
@@ -1076,8 +877,7 @@
       const rankEl = document.getElementById('new-student-rank');
       const name = nameEl.value.trim();
       if (!name) return;
-      const rank = rankEl ? rankEl.value : '';
-      const stu = createStudent(name, idEl.value.trim(), rank, '');
+      const stu = createStudent(name, idEl.value.trim(), rankEl ? rankEl.value : '');
       appState.students.push(stu);
       appState.activeStudentId = stu.id;
       nameEl.value = '';
@@ -1105,42 +905,84 @@
       renderAll();
     }
 
-    function updateEvaluator(val) {
-      appState.evaluator = val;
-      saveState();
+    // MÚLTIPLOS AVALIADORES
+    function getSelectedEvaluatorsLabel() {
+      const list = Array.isArray(appState.selectedEvaluators) ? appState.selectedEvaluators : [];
+      const filled = list.map(v => String(v || '').trim()).filter(Boolean);
+      if (filled.length > 0) return filled.join(', ');
+      return formatEvaluatorLabel(appState.evaluator, appState.evaluatorId);
     }
 
-    function updateEvaluatorId(val) {
-      appState.evaluatorId = val;
-      saveState();
+    function syncLegacyEvaluatorFromSelected() {
+      appState.evaluator = getSelectedEvaluatorsLabel();
+      appState.evaluatorId = '';
     }
 
     function renderEvaluatorSelect() {
-      const sel = document.getElementById('select-evaluator');
-      if (!sel) return;
+      const container = document.getElementById('evaluators-select-list');
+      if (!container) return;
       const list = Array.isArray(appState.evaluators) ? appState.evaluators : [];
-      const currentVal = formatEvaluatorLabel(appState.evaluator, appState.evaluatorId);
-      let opts = '<option value="">Selecione o avaliador...</option>';
-      list.forEach((ev, idx) => {
-        const label = formatEvaluatorLabel(ev.name, ev.code);
-        const selected = (label === currentVal && currentVal !== '') ? 'selected' : '';
-        opts += `<option value="${idx}" ${selected}>${escapeHtml(label)}</option>`;
-      });
-      sel.innerHTML = opts;
+      if (!Array.isArray(appState.selectedEvaluators) || appState.selectedEvaluators.length === 0) {
+        appState.selectedEvaluators = [''];
+      }
+
+      container.innerHTML = appState.selectedEvaluators.map((currentVal, rowIdx) => {
+        let opts = '<option value="">Selecione o avaliador...</option>';
+        list.forEach((ev) => {
+          const label = formatEvaluatorLabel(ev.name, ev.code);
+          const selected = (label === currentVal && currentVal !== '') ? 'selected' : '';
+          opts += `<option value="${escapeHtml(label)}" ${selected}>${escapeHtml(label)}</option>`;
+        });
+
+        if (rowIdx === 0) {
+          return `
+            <div class="flex items-center gap-2">
+              <select onchange="onSelectEvaluatorAt(0, this.value)"
+                class="h-10 flex-1 px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-xs sm:text-sm text-white focus:outline-none focus:border-tactical-accent transition">
+                ${opts}
+              </select>
+              <button type="button" onclick="addEvaluatorRow()"
+                class="h-10 px-3.5 rounded-xl bg-[#0f1115] hover:bg-zinc-800 border border-[#262b36] text-xs font-bold text-tactical-accent transition whitespace-nowrap">
+                + Adicionar Avaliador
+              </button>
+            </div>`;
+        }
+
+        return `
+          <div class="flex items-center gap-2">
+            <select onchange="onSelectEvaluatorAt(${rowIdx}, this.value)"
+              class="h-10 flex-1 px-3 rounded-xl bg-[#0f1115] border border-[#262b36] text-xs sm:text-sm text-white focus:outline-none focus:border-tactical-accent transition">
+              ${opts}
+            </select>
+            <button type="button" onclick="removeEvaluatorRow(${rowIdx})" title="Remover avaliador desta avaliação"
+              class="h-10 px-3.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-xs font-bold text-red-400 transition whitespace-nowrap">
+              &times;
+            </button>
+          </div>`;
+      }).join('');
     }
 
-    function onSelectEvaluator(idxStr) {
-      if (idxStr === '' || idxStr === null || idxStr === undefined) {
-        appState.evaluator = '';
-        appState.evaluatorId = '';
-      } else {
-        const ev = appState.evaluators[Number(idxStr)];
-        if (ev) {
-          appState.evaluator = ev.name || '';
-          appState.evaluatorId = ev.code || '';
-        }
-      }
+    function onSelectEvaluatorAt(rowIdx, label) {
+      if (!Array.isArray(appState.selectedEvaluators)) appState.selectedEvaluators = [''];
+      appState.selectedEvaluators[rowIdx] = label || '';
+      syncLegacyEvaluatorFromSelected();
       saveState();
+    }
+
+    function addEvaluatorRow() {
+      if (!Array.isArray(appState.selectedEvaluators)) appState.selectedEvaluators = [''];
+      appState.selectedEvaluators.push('');
+      saveState();
+      renderEvaluatorSelect();
+    }
+
+    function removeEvaluatorRow(rowIdx) {
+      if (!Array.isArray(appState.selectedEvaluators)) return;
+      appState.selectedEvaluators.splice(rowIdx, 1);
+      if (appState.selectedEvaluators.length === 0) appState.selectedEvaluators = [''];
+      syncLegacyEvaluatorFromSelected();
+      saveState();
+      renderEvaluatorSelect();
     }
 
     function openEvaluatorModal() {
@@ -1169,24 +1011,17 @@
       if (!name) return;
       if (!Array.isArray(appState.evaluators)) appState.evaluators = [];
       appState.evaluators.push({ id: 'ev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name, code });
-      appState.evaluator = name;
-      appState.evaluatorId = code;
       nameEl.value = '';
       idEl.value = '';
       saveState();
       renderEvaluatorSelect();
       renderEvaluatorModalList();
       nameEl.focus();
-      showToast(`Avaliador "${formatEvaluatorLabel(name, code)}" adicionado!`);
+      showToast(`Avaliador "${formatEvaluatorLabel(name, code)}" cadastrado!`);
     }
 
     function removeEvaluatorById(id) {
-      const removed = (appState.evaluators || []).find(ev => ev.id === id);
       appState.evaluators = (appState.evaluators || []).filter(ev => ev.id !== id);
-      if (removed && appState.evaluator === removed.name && appState.evaluatorId === (removed.code || '')) {
-        appState.evaluator = '';
-        appState.evaluatorId = '';
-      }
       saveState();
       renderEvaluatorSelect();
       renderEvaluatorModalList();
@@ -1204,7 +1039,7 @@
       listEl.innerHTML = list.map(ev => `
         <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-tactical-bg border border-tactical-border">
           <span class="text-xs font-semibold text-white truncate">${escapeHtml(formatEvaluatorLabel(ev.name, ev.code))}</span>
-          <button type="button" onclick="removeEvaluatorById('${ev.id}')" title="Remover avaliador"
+          <button type="button" onclick="removeEvaluatorById('${ev.id}')"
             class="px-2 py-0.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-[11px] font-bold text-red-400">
             Remover
           </button>
@@ -1212,39 +1047,28 @@
       `).join('');
     }
 
+    function updateMinPct(val) {
+      const num = parseFloat(val);
+      appState.minPct = isNaN(num) ? 0 : Math.max(0, Math.min(100, num));
+      saveState();
+      renderFinalEvalOnly();
+    }
+
     function updateBonusPerMin(val) {
       const num = parseFloat(val);
       appState.bonusPerMin = isNaN(num) ? 0 : Math.max(0, num);
       saveState();
-      renderAll();
+      renderFinalEvalOnly();
     }
 
-    function updateStudentNotes(val) {
-      const stu = getActiveStudent();
-      if (!stu) return;
-      stu.notes = val;
-      saveState();
-    }
-
-    function updateStudentDiscord(val) {
-      const stu = getActiveStudent();
-      if (!stu) return;
-      stu.discordId = val.replace(/[<@!>]/g, '').trim();
-      saveState();
-    }
-
-    // =========================================================================
-    // BACKUP & RESTAURAÇÃO (EXPORTAR / IMPORTAR JSON)
-    // =========================================================================
+    // BACKUP JSON
     function exportBackupJSON() {
       try {
-        const dataStr = JSON.stringify(appState, null, 2);
-        const blob = new Blob([dataStr], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        const stamp = new Date().toISOString().slice(0, 10);
         a.href = url;
-        a.download = `rocam-backup-${stamp}.json`;
+        a.download = `rocam-backup-${new Date().toISOString().slice(0, 10)}.json`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -1264,13 +1088,10 @@
           const parsed = JSON.parse(ev.target.result);
           if (!parsed || typeof parsed !== 'object') throw new Error('Formato inválido');
           appState = Object.assign(appState, parsed);
+          ensureBanks();
           if (!Array.isArray(appState.students)) appState.students = [];
           if (!Array.isArray(appState.history)) appState.history = [];
-          if (typeof appState.soundEnabled !== 'boolean') appState.soundEnabled = true;
           appState.students.forEach(ensureStudentQuestions);
-          if (!appState.activeStudentId && appState.students.length > 0) {
-            appState.activeStudentId = appState.students[0].id;
-          }
           saveState();
           renderAll();
           showToast('Backup restaurado com sucesso!');
@@ -1283,13 +1104,10 @@
       reader.readAsText(file);
     }
 
-    // =========================================================================
-    // PROGRESSO DE PREENCHIMENTO EM TEMPO REAL
-    // =========================================================================
+    // PROGRESSO
     function calcCompletionPct(stu, mode) {
       ensureStudentQuestions(stu);
-      let total = 0;
-      let done = 0;
+      let total = 0, done = 0;
       const qs = stu[mode].questions || [];
       total += qs.length;
       done += qs.filter(q => q.status === true || q.status === false).length;
@@ -1310,21 +1128,17 @@
       return total > 0 ? Math.round((done / total) * 100) : 0;
     }
 
-    function updateProgressBar(stu, mode, r) {
+    function updateProgressBar(stu, mode) {
       const bar = document.getElementById('live-progress-bar');
       if (!bar) return;
-      if (!stu || !mode || mode === 'history' || mode === 'home' || mode === 'questions') {
+      if (!stu || !mode || mode === 'history' || mode === 'home' || mode === 'manage') {
         bar.style.width = '0%';
         return;
       }
-      const pct = calcCompletionPct(stu, mode);
-      bar.style.width = `${pct}%`;
-      bar.className = 'h-full bg-tactical-accent transition-all duration-300';
+      bar.style.width = `${calcCompletionPct(stu, mode)}%`;
     }
 
-    // =========================================================================
-    // PERGUNTAS: MARCAR, ADICIONAR, EDITAR E EXCLUIR
-    // =========================================================================
+    // PERGUNTAS (FICHA)
     function setQuestionStatus(mode, idx, status) {
       const stu = getActiveStudent();
       if (!stu) return;
@@ -1345,37 +1159,30 @@
       renderAll();
     }
 
-    function removeQuestion(mode, idx) {
-      ensureQuestionBank();
-      const list = appState.questionBank[mode];
-      if (!list || list.length <= 1) {
-        showToast('É necessário manter pelo menos 1 pergunta.');
-        return;
-      }
-      list.splice(idx, 1);
+    function setRampStatus(mode, idx, status) {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      stu[mode].ramps[idx].status = stu[mode].ramps[idx].status === status ? null : status;
       saveState();
       renderAll();
-      showToast('Pergunta removida.');
     }
 
-    function toggleQuestionModalType() {
-      const typeEl = document.getElementById('qm-type');
-      const editalFields = document.getElementById('qm-edital-fields');
-      const cserFields = document.getElementById('qm-cser-fields');
-      if (!typeEl || !editalFields || !cserFields) return;
-      if (typeEl.value === 'multiple') {
-        editalFields.classList.add('hidden');
-        cserFields.classList.remove('hidden');
+    // MODAL DE PERGUNTAS (GERENCIAR)
+    function toggleQuestionModalType(type) {
+      const w = document.getElementById('qm-written-fields');
+      const m = document.getElementById('qm-multiple-fields');
+      if (type === 'multiple') {
+        w.classList.add('hidden');
+        m.classList.remove('hidden');
       } else {
-        editalFields.classList.remove('hidden');
-        cserFields.classList.add('hidden');
+        w.classList.remove('hidden');
+        m.classList.add('hidden');
       }
     }
 
     function openQuestionModal(mode, idx) {
-      ensureQuestionBank();
+      ensureBanks();
       questionModalCtx = { mode, idx };
-
       const titleEl = document.getElementById('question-modal-title');
       const typeEl = document.getElementById('qm-type');
       const textEl = document.getElementById('qm-text');
@@ -1383,27 +1190,25 @@
       const optEls = [0, 1, 2, 3].map(i => document.getElementById('qm-opt-' + i));
       const correctEl = document.getElementById('qm-correct');
 
-      titleEl.textContent = idx === -1
-        ? `Adicionar Pergunta (${mode === 'edital' ? 'Edital' : 'CSER'})`
-        : `Editar Pergunta #${idx + 1} (${mode === 'edital' ? 'Edital' : 'CSER'})`;
-
+      titleEl.textContent = idx === -1 ? `Adicionar Pergunta (${mode.toUpperCase()})` : `Editar Pergunta #${idx + 1} (${mode.toUpperCase()})`;
       if (idx === -1) {
-        typeEl.value = mode === 'cser' ? 'multiple' : 'text';
+        const defaultType = mode === 'cser' ? 'multiple' : 'written';
+        typeEl.value = defaultType;
+        toggleQuestionModalType(defaultType);
         textEl.value = '';
         answerEl.value = '';
         optEls.forEach(el => { el.value = ''; });
         correctEl.value = '0';
       } else {
         const item = appState.questionBank[mode][idx];
-        const isMultiple = item.type === 'multiple' || (!item.type && Array.isArray(item.options));
-        typeEl.value = isMultiple ? 'multiple' : 'text';
+        const t = item.type || (Array.isArray(item.options) ? 'multiple' : 'written');
+        typeEl.value = t;
+        toggleQuestionModalType(t);
         textEl.value = item.q || '';
         answerEl.value = item.answer || '';
         optEls.forEach((el, i) => { el.value = (item.options && item.options[i]) || ''; });
         correctEl.value = String(item.correct ?? 0);
       }
-
-      toggleQuestionModalType();
 
       const modal = document.getElementById('question-modal');
       modal.classList.remove('hidden');
@@ -1420,45 +1225,44 @@
 
     function saveQuestionModal() {
       if (!questionModalCtx) return;
-      ensureQuestionBank();
-
+      ensureBanks();
       const { mode, idx } = questionModalCtx;
-      const qType = document.getElementById('qm-type').value;
+      const type = document.getElementById('qm-type').value;
       const qText = document.getElementById('qm-text').value.trim();
-      if (!qText) {
-        showToast('Digite o enunciado da pergunta.');
-        return;
-      }
+      if (!qText) { showToast('Digite o enunciado da pergunta.'); return; }
 
-      const newQuestion = qType === 'multiple'
-        ? {
-            type: 'multiple',
-            q: qText,
-            options: [0, 1, 2, 3].map(i => document.getElementById('qm-opt-' + i).value.trim()),
-            correct: Number(document.getElementById('qm-correct').value) || 0
-          }
-        : {
-            type: 'text',
-            q: qText,
-            answer: document.getElementById('qm-answer').value.trim()
-          };
+      let newObj;
+      if (type === 'multiple') {
+        const options = [0, 1, 2, 3].map(i => document.getElementById('qm-opt-' + i).value.trim());
+        const correct = Number(document.getElementById('qm-correct').value) || 0;
+        newObj = { q: qText, type: 'multiple', options, correct };
+      } else {
+        const answer = document.getElementById('qm-answer').value.trim();
+        newObj = { q: qText, type: 'written', answer };
+      }
 
       if (idx === -1) {
-        appState.questionBank[mode].push(newQuestion);
-        showToast('Pergunta adicionada!');
+        appState.questionBank[mode].push(newObj);
+        showToast('Pergunta adicionada em Gerenciar!');
       } else {
-        appState.questionBank[mode][idx] = newQuestion;
+        appState.questionBank[mode][idx] = newObj;
         showToast('Pergunta atualizada!');
       }
-
       saveState();
       closeQuestionModal();
       renderAll();
     }
 
-    // =========================================================================
-    // EDITAR / ADICIONAR / REMOVER PERCURSOS E RAMPAS
-    // =========================================================================
+    function removeBankQuestion(mode, idx) {
+      ensureBanks();
+      if (appState.questionBank[mode].length <= 1) { showToast('Mantenha pelo menos 1 pergunta.'); return; }
+      appState.questionBank[mode].splice(idx, 1);
+      saveState();
+      renderAll();
+      showToast('Pergunta removida.');
+    }
+
+    // GERENCIAR PERCURSOS E RAMPAS PADRÃO
     function openEditModal(title, currentVal, callback) {
       document.getElementById('edit-modal-title').textContent = title;
       const input = document.getElementById('edit-modal-input');
@@ -1487,102 +1291,93 @@
       closeEditModal();
     }
 
-    function editCourseName(mode, idx) {
-      const stu = getActiveStudent();
-      if (!stu) return;
-      openEditModal('Editar nome do percurso', stu[mode].courses[idx].name, (newName) => {
-        stu[mode].courses[idx].name = newName;
-      });
-    }
-
-    function addCourse(mode) {
-      const stu = getActiveStudent();
-      if (!stu) return;
-      const n = stu[mode].courses.length + 1;
-      stu[mode].courses.push({ name: `Percurso ${n}`, avg: '01:50', t1: '', t2: '' });
+    function addBankCourse(mode) {
+      ensureBanks();
+      appState.courseBank[mode].push({ name: `Percurso ${appState.courseBank[mode].length + 1}`, avg: '01:50' });
       saveState();
       renderAll();
     }
 
-    function removeCourse(mode, idx) {
-      const stu = getActiveStudent();
-      if (!stu || stu[mode].courses.length <= 1) return;
-      stu[mode].courses.splice(idx, 1);
+    function removeBankCourse(mode, idx) {
+      ensureBanks();
+      if (appState.courseBank[mode].length <= 1) return;
+      appState.courseBank[mode].splice(idx, 1);
       saveState();
       renderAll();
     }
 
-    function editRampName(mode, idx) {
-      const stu = getActiveStudent();
-      if (!stu) return;
-      openEditModal('Editar nome da rampa', stu[mode].ramps[idx].name, (newName) => {
-        stu[mode].ramps[idx].name = newName;
-      });
+    function updateBankCourse(mode, idx, field, val) {
+      ensureBanks();
+      appState.courseBank[mode][idx][field] = field === 'avg' ? formatTimeMask(val) : val;
+      saveState();
     }
 
-    function addRamp(mode) {
-      const stu = getActiveStudent();
-      if (!stu) return;
-      const n = stu[mode].ramps.length + 1;
-      stu[mode].ramps.push({ name: `Rampa ${n}`, status: null });
+    function addBankRamp(mode) {
+      ensureBanks();
+      appState.rampBank[mode].push(`Rampa ${appState.rampBank[mode].length + 1}`);
       saveState();
       renderAll();
     }
 
-    function removeRamp(mode, idx) {
-      const stu = getActiveStudent();
-      if (!stu || stu[mode].ramps.length <= 1) return;
-      stu[mode].ramps.splice(idx, 1);
+    function removeBankRamp(mode, idx) {
+      ensureBanks();
+      if (appState.rampBank[mode].length <= 1) return;
+      appState.rampBank[mode].splice(idx, 1);
       saveState();
       renderAll();
     }
 
-    function setRampStatus(mode, idx, status) {
-      const stu = getActiveStudent();
-      if (!stu) return;
-      stu[mode].ramps[idx].status = stu[mode].ramps[idx].status === status ? null : status;
+    function updateBankRamp(mode, idx, val) {
+      ensureBanks();
+      appState.rampBank[mode][idx] = val;
       saveState();
-      renderAll();
     }
 
-    // =========================================================================
-    // HISTÓRICO & RESUMO DISCORD (SIMPLES + ESTILIZADO)
-    // =========================================================================
+    function updateSummaryTemplate(val) {
+      appState.summaryTemplate = val;
+      saveState();
+    }
+
+    function resetSummaryTemplate() {
+      appState.summaryTemplate = DEFAULT_SUMMARY_TEMPLATE;
+      saveState();
+      renderAll();
+      showToast('Modelo padrão restaurado!');
+    }
+
+    // RESUMOS & HISTÓRICO
     function buildDiscordSummaryText(stu, mode, r) {
       const statusTxt = r.approved ? 'APROVADO' : 'REPROVADO';
       const displayName = formatStudentName(stu);
       const studentLabel = stu.code ? `${displayName} (${stu.code})` : displayName;
       const dateNow = new Date().toLocaleString('pt-BR');
-      const lines = [
-        `${studentLabel} — ${formatPct(r.finalScore)} (${statusTxt})`
-      ];
-
-      if (r.answeredQuestions > 0) {
-        lines.push(`• Perguntas: ${r.okQuestions}/${r.totalQuestions} (${formatPct(r.questionPct)})`);
-      }
-
-      lines.push(`• Rampas: ${r.okRamps}/${r.totalRamps} (${formatPct(r.rampPct)})`);
-
+      const evalLabel = getSelectedEvaluatorsLabel() || 'Não informado';
+      const perguntasTxt = r.answeredQuestions > 0 ? `• Perguntas: ${r.okQuestions}/${r.totalQuestions} (${formatPct(r.questionPct)})` : '';
+      const rampasTxt = `${r.okRamps}/${r.totalRamps} (${formatPct(r.rampPct)})`;
+      let acompTxt = '';
       if (mode === 'cser') {
-        lines.push(`• Acomp. Carro 1: ${formatSeconds(r.car.sec)} (${formatPct(r.car.pct)}${r.car.extraSec > 0 ? ` + ${formatPct(r.car.bonusPct)} de bônus pelos ${formatSeconds(r.car.extraSec)} extras` : ''})`);
-        lines.push(`• Acomp. Moto 2: ${formatSeconds(r.moto.sec)} (${formatPct(r.moto.pct)}${r.moto.extraSec > 0 ? ` + ${formatPct(r.moto.bonusPct)} de bônus pelos ${formatSeconds(r.moto.extraSec)} extras` : ''})`);
-        r.courses.forEach(c => {
-          lines.push(`• ${c.name}: ${formatSeconds(c.usedSec)} (${formatPct(c.pct)})`);
-        });
+        acompTxt = `• Acomp. Carro 1: ${formatSeconds(r.car.sec)} (${formatPct(r.car.pct)}${r.car.extraSec > 0 ? ` + ${formatPct(r.car.bonusPct)} de bônus` : ''})\n• Acomp. Moto 2: ${formatSeconds(r.moto.sec)} (${formatPct(r.moto.pct)}${r.moto.extraSec > 0 ? ` + ${formatPct(r.moto.bonusPct)} de bônus` : ''})`;
       } else {
-        lines.push(`• Acompanhamento: ${formatSeconds(r.pursuit.bestSec)} (${r.pursuit.usedIndex ? r.pursuit.usedIndex + 'ª tent.' : '—'} | +${formatPts(r.pursuit.bonusPts)} pts)`);
-        r.courses.forEach(c => {
-          lines.push(`• ${c.name}: ${formatSeconds(c.bestSec)} (${formatPct(c.pct)})`);
-        });
+        acompTxt = `• Acompanhamento: ${formatSeconds(r.pursuit.bestSec)} (${r.pursuit.usedIndex ? r.pursuit.usedIndex + 'ª tent.' : '—'} | +${formatPts(r.pursuit.bonusPts)} pts)`;
       }
+      const percursosTxt = r.courses.map(c => `• ${c.name}: ${formatSeconds(mode === 'cser' ? c.usedSec : c.bestSec)} (${formatPct(c.pct)})`).join('\n');
 
-      lines.push(`• Aproveitamento Final: ${formatPct(r.finalScore)} — ${statusTxt}`);
-      const evalLabel = formatEvaluatorLabel(appState.evaluator, appState.evaluatorId);
-      if (evalLabel) {
-        lines.push(`• Avaliador: ${evalLabel}`);
-      }
-      lines.push(`• Data/Hora: ${dateNow}`);
-      return lines.join('\n');
+      const tpl = (typeof appState.summaryTemplate === 'string' && appState.summaryTemplate.trim())
+        ? appState.summaryTemplate
+        : DEFAULT_SUMMARY_TEMPLATE;
+
+      return tpl
+        .replace(/\{aluno\}/g, studentLabel)
+        .replace(/\{nota\}/g, formatPct(r.finalScore))
+        .replace(/\{status\}/g, statusTxt)
+        .replace(/\{perguntas\}/g, perguntasTxt)
+        .replace(/\{rampas\}/g, rampasTxt)
+        .replace(/\{acompanhamento\}/g, acompTxt)
+        .replace(/\{percursos\}/g, percursosTxt)
+        .replace(/\{avaliador\}/g, evalLabel)
+        .replace(/\{data\}/g, dateNow)
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
     }
 
     function buildStyledDiscordSummaryText(stu, mode, r) {
@@ -1590,38 +1385,26 @@
       const displayName = formatStudentName(stu);
       const studentLabel = stu.code ? `${displayName} (\`#${stu.code}\`)` : displayName;
       const modeTitle = mode === 'edital' ? 'EDITAL ROCAM' : 'CSER ROCAM';
-      const dateNow = new Date().toLocaleString('pt-BR');
       const lines = [
         `## 🛡️ RESULTADO — ${modeTitle}`,
         `> **Candidato:** ${studentLabel}`,
         `> **Status:** ${emojiStatus}  |  **Nota Final:** \`${formatPct(r.finalScore)}\``,
-        `> **Data/Hora:** ${dateNow}`,
+        `> **Data e Hora:** \`${new Date().toLocaleString('pt-BR')}\``,
         `\`\`\``
       ];
-
-      if (r.answeredQuestions > 0) {
-        lines.push(`📋 Perguntas: ${r.okQuestions}/${r.totalQuestions} (${formatPct(r.questionPct)})`);
-      }
+      if (r.answeredQuestions > 0) lines.push(`📋 Perguntas: ${r.okQuestions}/${r.totalQuestions} (${formatPct(r.questionPct)})`);
       lines.push(`🏍️ Rampas: ${r.okRamps}/${r.totalRamps} (${formatPct(r.rampPct)})`);
-
       if (mode === 'cser') {
         lines.push(`🚓 Acomp. Carro: ${formatSeconds(r.car.sec)} (${formatPct(r.car.pct)}${r.car.extraSec > 0 ? ` + ${formatPct(r.car.bonusPct)} bônus` : ''})`);
         lines.push(`🏍️ Acomp. Moto:  ${formatSeconds(r.moto.sec)} (${formatPct(r.moto.pct)}${r.moto.extraSec > 0 ? ` + ${formatPct(r.moto.bonusPct)} bônus` : ''})`);
-        r.courses.forEach(c => {
-          lines.push(`⏱️ ${c.name}: ${formatSeconds(c.usedSec)} (${formatPct(c.pct)})`);
-        });
+        r.courses.forEach(c => lines.push(`⏱️ ${c.name}: ${formatSeconds(c.usedSec)} (${formatPct(c.pct)})`));
       } else {
         lines.push(`🚨 Acompanhamento: ${formatSeconds(r.pursuit.bestSec)} (${r.pursuit.usedIndex ? r.pursuit.usedIndex + 'ª tent.' : '—'} | +${formatPts(r.pursuit.bonusPts)} pts)`);
-        r.courses.forEach(c => {
-          lines.push(`⏱️ ${c.name}: ${formatSeconds(c.bestSec)} (${formatPct(c.pct)})`);
-        });
+        r.courses.forEach(c => lines.push(`⏱️ ${c.name}: ${formatSeconds(c.bestSec)} (${formatPct(c.pct)})`));
       }
       lines.push(`\`\`\``);
-
-      const evalLabel = formatEvaluatorLabel(appState.evaluator, appState.evaluatorId);
-      if (evalLabel) {
-        lines.push(`👮 **Avaliador:** ${evalLabel}`);
-      }
+      const evalLabel = getSelectedEvaluatorsLabel();
+      if (evalLabel) lines.push(`👮 **Avaliador(es):** ${evalLabel}`);
       return lines.join('\n');
     }
 
@@ -1629,10 +1412,8 @@
       const stu = getActiveStudent();
       if (!stu) return;
       const mode = appState.currentTab;
-      if (mode === 'history') return;
+      if (mode !== 'edital' && mode !== 'cser') return;
       const r = computeEvaluation(stu, mode);
-      const summary = buildDiscordSummaryText(stu, mode, r);
-      const styledSummary = buildStyledDiscordSummaryText(stu, mode, r);
       appState.history.unshift({
         id: 'hist_' + Date.now(),
         date: new Date().toLocaleString('pt-BR'),
@@ -1640,13 +1421,13 @@
         studentName: stu.name,
         studentRank: stu.rank || '',
         studentCode: stu.code || '',
-        evaluator: appState.evaluator || '',
-        evaluatorId: appState.evaluatorId || '',
+        evaluator: getSelectedEvaluatorsLabel(),
+        evaluatorId: '',
         finalScore: r.finalScore,
         minPct: appState.minPct,
         approved: r.approved,
-        summary,
-        styledSummary
+        summary: buildDiscordSummaryText(stu, mode, r),
+        styledSummary: buildStyledDiscordSummaryText(stu, mode, r)
       });
       saveState();
       showToast('Avaliação salva no Histórico!');
@@ -1665,270 +1446,143 @@
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
-      try {
-        document.execCommand('copy');
-        showToast(successMsg || 'Copiado!');
-      } catch (e) {
-        showToast('Erro ao copiar.');
-      }
+      try { document.execCommand('copy'); showToast(successMsg || 'Copiado!'); } catch (e) { showToast('Erro ao copiar.'); }
       document.body.removeChild(ta);
     }
 
-    // =========================================================================
-    // CARTÃO VISUAL DE RESULTADO (GERAR IMAGEM PNG 1200x675)
-    // =========================================================================
+    function copyDiscordSummary() {
+      const stu = getActiveStudent();
+      if (!stu || (appState.currentTab !== 'edital' && appState.currentTab !== 'cser')) return;
+      copyTextToClipboard(buildDiscordSummaryText(stu, appState.currentTab, computeEvaluation(stu, appState.currentTab)), 'Resumo simples copiado!');
+    }
+
+    function copyStyledDiscordSummary() {
+      const stu = getActiveStudent();
+      if (!stu || (appState.currentTab !== 'edital' && appState.currentTab !== 'cser')) return;
+      copyTextToClipboard(buildStyledDiscordSummaryText(stu, appState.currentTab, computeEvaluation(stu, appState.currentTab)), 'Resumo estilizado copiado!');
+    }
+
+    // CARD PNG
     function downloadResultCardPNG() {
       const stu = getActiveStudent();
-      if (!stu) return;
+      if (!stu || (appState.currentTab !== 'edital' && appState.currentTab !== 'cser')) return;
       const mode = appState.currentTab;
-      if (mode === 'history') return;
       const r = computeEvaluation(stu, mode);
-
       const canvas = document.createElement('canvas');
-      canvas.width = 1200;
-      canvas.height = 675;
+      canvas.width = 1200; canvas.height = 675;
       const ctx = canvas.getContext('2d');
 
       const drawCard = (logoImg) => {
         const bgGrad = ctx.createLinearGradient(0, 0, 1200, 675);
-        bgGrad.addColorStop(0, '#09090b');
-        bgGrad.addColorStop(1, '#161920');
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, 1200, 675);
-
-        ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = 4;
-        ctx.strokeRect(24, 24, 1152, 627);
-        ctx.strokeStyle = 'rgba(250, 204, 21, 0.25)';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(36, 36, 1128, 603);
-
+        bgGrad.addColorStop(0, '#09090b'); bgGrad.addColorStop(1, '#161920');
+        ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, 1200, 675);
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.strokeRect(24, 24, 1152, 627);
         if (logoImg) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(105, 105, 48, 0, Math.PI * 2);
-          ctx.closePath();
-          ctx.clip();
-          ctx.drawImage(logoImg, 57, 57, 96, 96);
-          ctx.restore();
-          ctx.strokeStyle = '#facc15';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(105, 105, 48, 0, Math.PI * 2);
-          ctx.stroke();
-        } else {
-          ctx.fillStyle = '#0f1115';
-          ctx.beginPath();
-          ctx.arc(105, 105, 48, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#facc15';
-          ctx.lineWidth = 3;
-          ctx.stroke();
-          ctx.fillStyle = '#facc15';
-          ctx.font = 'bold 20px Inter, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('ROCAM', 105, 112);
-          ctx.textAlign = 'left';
+          ctx.save(); ctx.beginPath(); ctx.arc(105, 105, 48, 0, Math.PI * 2); ctx.clip();
+          ctx.drawImage(logoImg, 57, 57, 96, 96); ctx.restore();
         }
-
-        ctx.fillStyle = '#facc15';
-        ctx.font = 'bold 20px Inter, sans-serif';
+        ctx.fillStyle = '#facc15'; ctx.font = 'bold 20px Inter, sans-serif';
         ctx.fillText(`ROCAM — ${mode === 'edital' ? 'EDITAL ROCAM' : 'CSER ROCAM'}`, 175, 92);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 40px Inter, sans-serif';
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 40px Inter, sans-serif';
         ctx.fillText(formatStudentName(stu), 175, 138);
+        ctx.fillStyle = '#a1a1aa'; ctx.font = '18px monospace';
+        ctx.fillText([stu.code ? `ID: #${stu.code}` : '', new Date().toLocaleString('pt-BR')].filter(Boolean).join(' • '), 175, 168);
 
-        ctx.fillStyle = '#a1a1aa';
-        ctx.font = '18px monospace';
-        const subMeta = [];
-        if (stu.code) subMeta.push(`ID/Passaporte: #${stu.code}`);
-        subMeta.push(new Date().toLocaleString('pt-BR'));
-        ctx.fillText(subMeta.join('  •  '), 175, 168);
+        ctx.fillStyle = '#111216'; ctx.fillRect(60, 230, 340, 220);
+        ctx.strokeStyle = '#262b36'; ctx.strokeRect(60, 230, 340, 220);
+        ctx.fillStyle = '#a1a1aa'; ctx.font = 'bold 16px Inter, sans-serif'; ctx.fillText('APROVEITAMENTO FINAL', 90, 275);
+        ctx.fillStyle = '#facc15'; ctx.font = 'bold 74px monospace'; ctx.fillText(formatPct(r.finalScore), 86, 360);
+        ctx.fillStyle = '#d4d4d8'; ctx.font = '16px monospace'; ctx.fillText(`Média: ${formatPct(r.baseAvg)} | Bônus: +${formatPts(r.bonusPts)}`, 90, 415);
 
-        ctx.strokeStyle = '#262b36';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(60, 200);
-        ctx.lineTo(1140, 200);
-        ctx.stroke();
-
-        ctx.fillStyle = '#111216';
-        ctx.fillRect(60, 230, 340, 220);
-        ctx.strokeStyle = '#262b36';
-        ctx.strokeRect(60, 230, 340, 220);
-
-        ctx.fillStyle = '#a1a1aa';
-        ctx.font = 'bold 16px Inter, sans-serif';
-        ctx.fillText('APROVEITAMENTO FINAL', 90, 275);
-
-        ctx.fillStyle = '#facc15';
-        ctx.font = 'bold 74px monospace';
-        ctx.fillText(formatPct(r.finalScore), 86, 360);
-
-        ctx.fillStyle = '#d4d4d8';
-        ctx.font = '16px monospace';
-        ctx.fillText(`Média: ${formatPct(r.baseAvg)} | Bônus: +${formatPts(r.bonusPts)}`, 90, 415);
-
-        ctx.fillStyle = '#111216';
-        ctx.fillRect(430, 230, 710, 220);
-        ctx.strokeStyle = '#262b36';
-        ctx.strokeRect(430, 230, 710, 220);
-
-        ctx.fillStyle = '#facc15';
-        ctx.font = 'bold 16px Inter, sans-serif';
-        ctx.fillText('DETALHAMENTO DAS ETAPAS', 460, 270);
-
-        ctx.fillStyle = '#e4e4e7';
-        ctx.font = '20px monospace';
-        let y = 310;
-        if (r.answeredQuestions > 0) {
-          ctx.fillText(`Perguntas: ${r.okQuestions}/${r.totalQuestions} (${formatPct(r.questionPct)})`, 460, y);
-          y += 32;
-        }
-        ctx.fillText(`Rampas:    ${r.okRamps}/${r.totalRamps} (${formatPct(r.rampPct)})`, 460, y);
-        y += 32;
-        if (mode === 'cser') {
-          ctx.fillText(`Acomp. Carro: ${formatSeconds(r.car.sec)} (${formatPct(r.car.finalPct)})`, 460, y);
-          y += 32;
-          ctx.fillText(`Acomp. Moto:  ${formatSeconds(r.moto.sec)} (${formatPct(r.moto.finalPct)})`, 460, y);
-        } else {
-          ctx.fillText(`Acomp.: ${formatSeconds(r.pursuit.bestSec)} (+${formatPts(r.pursuit.bonusPts)} pts bônus)`, 460, y);
-        }
-
-        ctx.save();
-        ctx.translate(940, 545);
-        ctx.rotate(-0.08);
+        ctx.save(); ctx.translate(940, 545); ctx.rotate(-0.08);
         const stampColor = r.approved ? '#22c55e' : '#ef4444';
-        ctx.strokeStyle = stampColor;
-        ctx.lineWidth = 6;
-        ctx.strokeRect(-165, -42, 330, 84);
-        ctx.fillStyle = stampColor;
-        ctx.font = 'bold 42px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(r.approved ? 'APROVADO' : 'REPROVADO', 0, 14);
-        ctx.restore();
+        ctx.strokeStyle = stampColor; ctx.lineWidth = 6; ctx.strokeRect(-165, -42, 330, 84);
+        ctx.fillStyle = stampColor; ctx.font = 'bold 42px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(r.approved ? 'APROVADO' : 'REPROVADO', 0, 14); ctx.restore();
 
-        const evalLabel = formatEvaluatorLabel(appState.evaluator, appState.evaluatorId);
-        ctx.fillStyle = '#71717a';
-        ctx.font = '16px Inter, sans-serif';
-        ctx.fillText(evalLabel ? `Avaliador: ${evalLabel}` : 'Sistema Oficial de Avaliação ROCAM', 60, 610);
+        const evalLabel = getSelectedEvaluatorsLabel();
+        ctx.fillStyle = '#71717a'; ctx.font = '16px Inter, sans-serif';
+        ctx.fillText(evalLabel ? `Avaliador(es): ${evalLabel}` : 'Sistema Oficial de Avaliação ROCAM', 60, 610);
 
-        try {
-          const link = document.createElement('a');
-          const safeName = stu.name.toLowerCase().replace(/[^a-z0-9]+/gi, '-');
-          link.download = `rocam-${mode}-${safeName}.png`;
-          link.href = canvas.toDataURL('image/png');
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          showToast('Card PNG baixado com sucesso!');
-        } catch (err) {
-          showToast('Erro ao exportar PNG (restrição CORS da logo).');
-        }
+        const link = document.createElement('a');
+        link.download = `rocam-${mode}-${stu.name.toLowerCase().replace(/[^a-z0-9]+/gi, '-')}.png`;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link); link.click(); document.body.removeChild(link);
+        showToast('Card PNG baixado com sucesso!');
       };
-
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => drawCard(img);
-      img.onerror = () => drawCard(null);
-      img.src = 'image_ede1f7.jpg.png';
+      const img = new Image(); img.crossOrigin = 'anonymous';
+      img.onload = () => drawCard(img); img.onerror = () => drawCard(null); img.src = 'image_ede1f7.jpg.png';
     }
 
-    // =========================================================================
     // RENDERIZAÇÃO PRINCIPAL
-    // =========================================================================
     function renderAll() {
       renderSoundToggle();
-      ['home', 'edital', 'cser', 'history', 'questions'].forEach(t => {
+      ['home', 'edital', 'cser', 'history', 'manage'].forEach(t => {
         const btn = document.getElementById('tab-' + t);
         if (!btn) return;
-        if (appState.currentTab === t) {
-          btn.className = 'flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-tactical-accent text-black transition';
-        } else {
-          btn.className = 'flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-zinc-400 hover:text-white transition';
-        }
+        btn.className = appState.currentTab === t
+          ? 'flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-tactical-accent text-black transition'
+          : 'flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-zinc-400 hover:text-white transition';
       });
 
-      const evalEl = document.getElementById('input-evaluator');
-      if (evalEl && evalEl.value !== (appState.evaluator || '')) evalEl.value = appState.evaluator || '';
-      const evalIdEl = document.getElementById('input-evaluator-id');
+      const controlsBar = document.getElementById('student-controls-bar');
+      const showControls = appState.currentTab === 'edital' || appState.currentTab === 'cser';
+      if (controlsBar) controlsBar.classList.toggle('hidden', !showControls);
+
       renderEvaluatorSelect();
-      const minEl = document.getElementById('input-min-pct');
-      if (minEl && minEl.value !== String(appState.minPct)) minEl.value = appState.minPct;
-      const bpmEl = document.getElementById('input-bonus-per-min');
-      if (bpmEl && bpmEl.value !== String(appState.bonusPerMin ?? 5)) bpmEl.value = appState.bonusPerMin ?? 5;
 
       const chipsEl = document.getElementById('students-chips');
-      if (appState.students.length === 0) {
-        chipsEl.innerHTML = '<span class="text-xs text-zinc-500 italic">Nenhum aluno adicionado</span>';
-      } else {
-        chipsEl.innerHTML = appState.students.map(s => {
-          const active = s.id === appState.activeStudentId;
-          return `
-            <div onclick="selectStudent('${s.id}')"
-              class="cursor-pointer flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold shrink-0 transition ${active ? 'bg-tactical-accent/15 border-tactical-accent text-tactical-accent' : 'bg-tactical-panel border-tactical-border text-zinc-300 hover:border-zinc-500'}">
-              <span>${escapeHtml(formatStudentName(s))}${s.code ? ` <span class="opacity-60 font-mono">#${escapeHtml(s.code)}</span>` : ''}</span>
-              <button onclick="removeStudent('${s.id}', event)" class="text-zinc-500 hover:text-red-400 font-bold leading-none">&times;</button>
-            </div>`;
-        }).join('');
+      if (chipsEl) {
+        chipsEl.innerHTML = appState.students.length === 0
+          ? '<span class="text-xs text-zinc-500 italic">Nenhum aluno adicionado</span>'
+          : appState.students.map(s => {
+              const active = s.id === appState.activeStudentId;
+              return `
+                <div onclick="selectStudent('${s.id}')"
+                  class="cursor-pointer flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold shrink-0 transition ${active ? 'bg-tactical-accent/15 border-tactical-accent text-tactical-accent' : 'bg-tactical-panel border-tactical-border text-zinc-300 hover:border-zinc-500'}">
+                  <span>${escapeHtml(formatStudentName(s))}${s.code ? ` <span class="opacity-60 font-mono">#${escapeHtml(s.code)}</span>` : ''}</span>
+                  <button onclick="removeStudent('${s.id}', event)" class="text-zinc-500 hover:text-red-400 font-bold leading-none">&times;</button>
+                </div>`;
+            }).join('');
       }
 
       const workspace = document.getElementById('workspace-sections');
       const noStudent = document.getElementById('no-student-state');
       const finalCard = document.getElementById('final-eval-card');
-      const controlsBar = document.getElementById('student-controls-bar');
-
-      // Exibe a barra de aluno/avaliador/controles apenas em Edital ROCAM e CSER ROCAM
-      if (controlsBar) {
-        if (appState.currentTab === 'edital' || appState.currentTab === 'cser') {
-          controlsBar.classList.remove('hidden');
-        } else {
-          controlsBar.classList.add('hidden');
-        }
-      }
 
       if (appState.currentTab === 'home') {
-        noStudent.classList.add('hidden');
-        finalCard.classList.add('hidden');
-        updateProgressBar(null, 'home', null);
+        noStudent.classList.add('hidden'); finalCard.classList.add('hidden');
+        updateProgressBar(null, 'home');
         renderHomeDashboard(workspace);
         return;
       }
-
       if (appState.currentTab === 'history') {
-        noStudent.classList.add('hidden');
-        finalCard.classList.add('hidden');
-        updateProgressBar(null, 'history', null);
+        noStudent.classList.add('hidden'); finalCard.classList.add('hidden');
+        updateProgressBar(null, 'history');
         renderHistory(workspace);
         return;
       }
-
-      if (appState.currentTab === 'questions') {
-        noStudent.classList.add('hidden');
-        finalCard.classList.add('hidden');
-        updateProgressBar(null, 'questions', null);
-        renderQuestionsManager(workspace);
+      if (appState.currentTab === 'manage') {
+        noStudent.classList.add('hidden'); finalCard.classList.add('hidden');
+        updateProgressBar(null, 'manage');
+        renderManageTab(workspace);
         return;
       }
 
       const stu = getActiveStudent();
       if (!stu) {
-        noStudent.classList.remove('hidden');
-        workspace.innerHTML = '';
-        finalCard.classList.add('hidden');
-        updateProgressBar(null, null, null);
+        noStudent.classList.remove('hidden'); workspace.innerHTML = ''; finalCard.classList.add('hidden');
+        updateProgressBar(null, null);
         return;
       }
 
-      noStudent.classList.add('hidden');
-      finalCard.classList.remove('hidden');
-
+      noStudent.classList.add('hidden'); finalCard.classList.remove('hidden');
       const mode = appState.currentTab;
       ensureStudentQuestions(stu);
       const r = computeEvaluation(stu, mode);
       let html = '';
 
-      // 1. PERGUNTAS / PROVA TEÓRICA (NO TOPO)
+      // 1. PERGUNTAS
       const qList = stu[mode].questions || [];
       html += `
         <section class="tactical-panel rounded-2xl p-4 sm:p-5 space-y-3">
@@ -1949,14 +1603,11 @@
               <button onclick="showQuestionsSection=!showQuestionsSection; renderAll();"
                 class="px-2.5 py-1 rounded-lg bg-tactical-bg hover:bg-zinc-800 border border-tactical-border text-[11px] font-bold text-zinc-300 transition">${showQuestionsSection ? 'Recolher' : 'Expandir'}</button>
             </div>
-          </div>
-      `;
-
+          </div>`;
       if (showQuestionsSection) {
-        html += `<div class="space-y-2.5 pt-1">`;
-        qList.forEach((item, idx) => {
-          const isMultiple = item.type === 'multiple' || (!item.type && Array.isArray(item.options));
-          html += `
+        html += `<div class="space-y-2.5 pt-1">` + qList.map((item, idx) => {
+          const isMultiple = (item.type || (Array.isArray(item.options) ? 'multiple' : 'written')) === 'multiple';
+          return `
             <div class="p-3 rounded-xl bg-tactical-bg border border-tactical-border space-y-2">
               <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
                 <div class="text-xs sm:text-sm font-semibold text-white leading-snug flex-1">
@@ -1971,136 +1622,136 @@
               </div>
               ${showQuestionsGabarito ? (
                 !isMultiple
-                  ? `<div class="text-[11px] text-green-300 bg-green-500/10 border border-green-500/25 rounded-lg px-2.5 py-1.5"><strong class="text-green-400">Gabarito:</strong> ${escapeHtml(item.answer || '')}</div>`
+                  ? `<div class="text-[11px] text-green-300 bg-green-500/10 border border-green-500/25 rounded-lg px-2.5 py-1.5"><strong class="text-green-400">Gabarito:</strong> ${escapeHtml(item.answer)}</div>`
                   : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">${(item.options || []).map((opt, oi) => {
                       const isCorrect = oi === item.correct;
-                      const letter = ['A', 'B', 'C', 'D'][oi] || '';
                       return `<div class="text-[11px] px-2.5 py-1.5 rounded-lg border ${isCorrect ? 'bg-green-500/15 border-green-500/40 text-green-300 font-semibold' : 'bg-tactical-panel border-tactical-border text-zinc-400'}">
-                        <span class="font-mono font-bold mr-1">${letter})</span>${escapeHtml(opt)}${isCorrect ? ' <span class="text-green-400 ml-1">✓</span>' : ''}
+                        <span class="font-mono font-bold mr-1">${['A','B','C','D'][oi]})</span>${escapeHtml(opt)}${isCorrect ? ' <span class="text-green-400 ml-1">✓</span>' : ''}
                       </div>`;
                     }).join('')}</div>`
               ) : ''}
             </div>`;
-        });
-        html += `</div>`;
+        }).join('') + `</div>`;
       }
       html += `</section>`;
 
       // 2. PERCURSOS
-      html += `
-        <section class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white">Percursos (${mode === 'edital' ? 'Edital' : 'CSER'})</h2>
-            <button onclick="addCourse('${mode}')" class="px-3 py-1.5 rounded-xl bg-tactical-panel hover:bg-zinc-800 border border-tactical-border text-xs font-bold text-tactical-accent transition">+ Adicionar Percurso</button>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      `;
+      html += `<section class="space-y-3"><h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white">Percursos (${mode === 'edital' ? 'Edital' : 'CSER'})</h2><div class="grid grid-cols-1 md:grid-cols-2 gap-4">`;
       stu[mode].courses.forEach((c, idx) => {
         const cr = r.courses[idx];
-        const k1 = `${mode}_c${idx}_t1`;
-        const k2 = `${mode}_c${idx}_t2`;
-        const p1 = `${mode}.courses.${idx}.t1`;
-        const p2 = `${mode}.courses.${idx}.t2`;
+        const k1 = `${mode}_c${idx}_t1`, k2 = `${mode}_c${idx}_t2`;
         html += `
           <div class="tactical-panel rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <h3 class="text-sm font-bold text-white truncate">${escapeHtml(c.name)}</h3>
-                <button onclick="editCourseName('${mode}', ${idx})" title="Editar nome" class="text-zinc-400 hover:text-tactical-accent text-xs">✏️</button>
+              <h3 class="text-sm font-bold text-white truncate">${escapeHtml(c.name)}</h3>
+              <span class="text-[11px] text-zinc-400 font-mono">Média: <strong class="text-tactical-accent">${escapeHtml(c.avg)}</strong></span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="p-2.5 rounded-xl bg-tactical-bg border border-tactical-border space-y-2 ${mode === 'edital' && cr.usedIndex === 1 ? 'selected-attempt' : ''} ${mode === 'cser' && cr.annulled1 ? 'annulled' : ''}">
+                <div class="flex justify-between text-[10px] font-bold uppercase text-zinc-400"><span>1ª Tentativa</span>${mode === 'cser' && cr.annulled1 ? '<span class="text-red-400">Anulada</span>' : (cr.usedIndex === 1 ? '<span class="text-tactical-accent">Valendo</span>' : '')}</div>
+                <input id="input-${k1}" type="text" placeholder="00:00" value="${escapeHtml(c.t1)}" oninput="onTimeInput('${k1}','${mode}.courses.${idx}.t1',this.value,this)"
+                  class="timer-input w-full px-2 py-1.5 rounded-lg bg-tactical-panel border border-tactical-border text-sm font-mono font-bold text-white text-center focus:outline-none focus:border-tactical-accent" />
+                <div class="flex gap-1">
+                  <button onclick="toggleTimer('${k1}','${mode}.courses.${idx}.t1')" class="flex-1 py-1 rounded-lg text-[11px] font-bold ${runningTimers[k1] ? 'bg-red-500/20 text-red-400 border border-red-500/40' : 'bg-tactical-accent/15 text-tactical-accent border border-tactical-accent/40'}">${runningTimers[k1] ? 'Pausar' : 'Iniciar'}</button>
+                  <button onclick="resetTimer('${k1}','${mode}.courses.${idx}.t1')" class="px-2 py-1 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white text-[11px]">↺</button>
+                </div>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <label class="text-[11px] text-zinc-400">Média:</label>
-                <input type="text" inputmode="numeric" value="${escapeHtml(c.avg)}" oninput="onTimeInput('${mode}_c${idx}_avg','${mode}.courses.${idx}.avg',this.value,this)"
-                  class="w-16 px-2 py-1 rounded-lg bg-tactical-bg border border-tactical-border text-xs font-mono text-tactical-accent text-center focus:outline-none focus:border-tactical-accent" />
-                ${stu[mode].courses.length > 1 ? `<button onclick="removeCourse('${mode}', ${idx})" class="text-zinc-500 hover:text-red-400 text-base leading-none">&times;</button>` : ''}
+              <div class="p-2.5 rounded-xl bg-tactical-bg border border-tactical-border space-y-2 ${cr.usedIndex === 2 ? 'selected-attempt' : ''}">
+                <div class="flex justify-between text-[10px] font-bold uppercase text-zinc-400"><span>2ª Tentativa</span>${cr.usedIndex === 2 ? '<span class="text-tactical-accent">Valendo</span>' : ''}</div>
+                <input id="input-${k2}" type="text" placeholder="00:00" value="${escapeHtml(c.t2)}" oninput="onTimeInput('${k2}','${mode}.courses.${idx}.t2',this.value,this)"
+                  class="timer-input w-full px-2 py-1.5 rounded-lg bg-tactical-panel border border-tactical-border text-sm font-mono font-bold text-white text-center focus:outline-none focus:border-tactical-accent" />
+                <div class="flex gap-1">
+                  <button onclick="toggleTimer('${k2}','${mode}.courses.${idx}.t2')" class="flex-1 py-1 rounded-lg text-[11px] font-bold ${runningTimers[k2] ? 'bg-red-500/20 text-red-400 border border-red-500/40' : 'bg-tactical-accent/15 text-tactical-accent border border-tactical-accent/40'}">${runningTimers[k2] ? 'Pausar' : 'Iniciar'}</button>
+                  <button onclick="resetTimer('${k2}','${mode}.courses.${idx}.t2')" class="px-2 py-1 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white text-[11px]">↺</button>
+                </div>
               </div>
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              ${renderTimerField(k1, p1, c.t1, '1ª Tentativa', cr.usedIndex === 1, mode === 'cser' && cr.annulled1)}
-              ${renderTimerField(k2, p2, c.t2, '2ª Tentativa', cr.usedIndex === 2, false)}
-            </div>
-
-            <div class="flex items-center justify-between text-xs pt-2 border-t border-tactical-border/70">
-              <span class="text-zinc-400">
-                ${mode === 'cser' && cr.annulled1 ? '2ª tent. substitui a 1ª' : (cr.usedIndex ? `Melhor: ${cr.usedIndex}ª tent.` : 'Sem tempo')}
-              </span>
-              <span class="font-mono font-bold text-tactical-accent">${formatPct(cr.pct)}</span>
-            </div>
+            <div class="text-right text-xs font-mono font-bold text-tactical-accent">Nota do Percurso: ${formatPct(cr.pct)}</div>
           </div>`;
       });
       html += `</div></section>`;
 
       // 3. RAMPAS
-      html += `
-        <section class="tactical-panel rounded-2xl p-4 sm:p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white">
-              Rampas — ${mode === 'edital' ? 'Edital' : 'CSER'} (${r.okRamps}/${r.totalRamps} • ${formatPct(r.rampPct)})
-            </h2>
-            <button onclick="addRamp('${mode}')"
-              class="px-3 py-1.5 rounded-xl bg-tactical-bg hover:bg-zinc-800 border border-tactical-border text-xs font-bold text-tactical-accent transition">+ Adicionar Rampa</button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            ${stu[mode].ramps.map((rm, idx) => `
-              <div class="p-3 rounded-xl bg-tactical-bg border border-tactical-border flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="text-xs font-semibold text-white truncate">${escapeHtml(rm.name)}</span>
-                  <button onclick="editRampName('${mode}', ${idx})" title="Editar nome" class="text-zinc-500 hover:text-tactical-accent text-[11px] shrink-0">✏️</button>
-                  ${stu[mode].ramps.length > 1 ? `<button onclick="removeRamp('${mode}', ${idx})" title="Remover rampa" class="text-zinc-500 hover:text-red-400 text-sm leading-none shrink-0">&times;</button>` : ''}
-                </div>
-                <div class="flex items-center gap-1 shrink-0">
-                  <button onclick="setRampStatus('${mode}', ${idx}, true)"
-                    class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ${rm.status === true ? 'bg-green-500/20 border-green-500 text-green-400' : 'bg-tactical-panel border-tactical-border text-zinc-400 hover:text-white'}">✓</button>
-                  <button onclick="setRampStatus('${mode}', ${idx}, false)"
-                    class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ${rm.status === false ? 'bg-red-500/20 border-red-500 text-red-400' : 'bg-tactical-panel border-tactical-border text-zinc-400 hover:text-white'}">✗</button>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </section>`;
+      html += `<section class="tactical-panel rounded-2xl p-4 sm:p-5 space-y-3"><h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white">Rampas (${r.okRamps}/${r.totalRamps} — ${formatPct(r.rampPct)})</h2><div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">`;
+      stu[mode].ramps.forEach((rm, idx) => {
+        html += `
+          <div class="p-2.5 rounded-xl bg-tactical-bg border border-tactical-border flex flex-col gap-2">
+            <span class="text-xs font-semibold text-zinc-200 truncate">${escapeHtml(rm.name)}</span>
+            <div class="grid grid-cols-2 gap-1">
+              <button onclick="setRampStatus('${mode}', ${idx}, true)" class="py-1 rounded-lg text-[11px] font-bold border transition ${rm.status === true ? 'bg-green-500/20 border-green-500 text-green-400' : 'bg-tactical-panel border-tactical-border text-zinc-400 hover:text-white'}">✓</button>
+              <button onclick="setRampStatus('${mode}', ${idx}, false)" class="py-1 rounded-lg text-[11px] font-bold border transition ${rm.status === false ? 'bg-red-500/20 border-red-500 text-red-400' : 'bg-tactical-panel border-tactical-border text-zinc-400 hover:text-white'}">✗</button>
+            </div>
+          </div>`;
+      });
+      html += `</div></section>`;
 
       // 4. ACOMPANHAMENTO
       if (mode === 'edital') {
+        const pk1 = 'edital_p1', pk2 = 'edital_p2';
         html += `
           <section class="tactical-panel rounded-2xl p-4 sm:p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white">Acompanhamento (Edital)</h2>
+              <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white">Acompanhamento (Melhor Tempo)</h2>
               <div class="flex items-center gap-2">
-                <label class="text-[11px] text-zinc-400">Tempo mín.:</label>
-                <input type="text" inputmode="numeric" value="${escapeHtml(stu.edital.pursuit.min || '02:00')}"
-                  oninput="onTimeInput('edital_p_min','edital.pursuit.min',this.value,this)"
+                <label class="text-xs text-zinc-400">Mínimo:</label>
+                <input type="text" value="${escapeHtml(stu.edital.pursuit.min)}" oninput="onTimeInput('edital_pmin','edital.pursuit.min',this.value,this)"
                   class="w-16 px-2 py-1 rounded-lg bg-tactical-bg border border-tactical-border text-xs font-mono text-tactical-accent text-center focus:outline-none focus:border-tactical-accent" />
+                <span class="text-xs font-bold text-green-400">+${formatPts(r.pursuit.bonusPts)} pts bônus</span>
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              ${renderTimerField('edital_p_t1', 'edital.pursuit.t1', stu.edital.pursuit.t1, '1ª Tentativa', r.pursuit.usedIndex === 1, false)}
-              ${renderTimerField('edital_p_t2', 'edital.pursuit.t2', stu.edital.pursuit.t2, '2ª Tentativa', r.pursuit.usedIndex === 2, false)}
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-tactical-border/70">
-              <span class="text-zinc-400">Melhor tempo: <strong class="text-white font-mono">${formatSeconds(r.pursuit.bestSec)}</strong></span>
-              <span class="font-mono font-bold text-green-400">Bônus: +${formatPts(r.pursuit.bonusPts)} pts</span>
+              <div class="p-3 rounded-xl bg-tactical-bg border border-tactical-border space-y-2 ${r.pursuit.usedIndex === 1 ? 'selected-attempt' : ''}">
+                <div class="flex justify-between text-[11px] font-bold uppercase text-zinc-400"><span>1ª Tentativa</span>${r.pursuit.usedIndex === 1 ? '<span class="text-tactical-accent">Melhor</span>' : ''}</div>
+                <input id="input-${pk1}" type="text" placeholder="00:00" value="${escapeHtml(stu.edital.pursuit.t1)}" oninput="onTimeInput('${pk1}','edital.pursuit.t1',this.value,this)"
+                  class="w-full px-2 py-1.5 rounded-lg bg-tactical-panel border border-tactical-border text-sm font-mono font-bold text-white text-center focus:outline-none focus:border-tactical-accent" />
+                <div class="flex gap-1">
+                  <button onclick="toggleTimer('${pk1}','edital.pursuit.t1')" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${runningTimers[pk1] ? 'bg-red-500/20 text-red-400 border border-red-500/40' : 'bg-tactical-accent/15 text-tactical-accent border border-tactical-accent/40'}">${runningTimers[pk1] ? 'Pausar' : 'Iniciar'}</button>
+                  <button onclick="resetTimer('${pk1}','edital.pursuit.t1')" class="px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white text-xs">↺</button>
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-tactical-bg border border-tactical-border space-y-2 ${r.pursuit.usedIndex === 2 ? 'selected-attempt' : ''}">
+                <div class="flex justify-between text-[11px] font-bold uppercase text-zinc-400"><span>2ª Tentativa</span>${r.pursuit.usedIndex === 2 ? '<span class="text-tactical-accent">Melhor</span>' : ''}</div>
+                <input id="input-${pk2}" type="text" placeholder="00:00" value="${escapeHtml(stu.edital.pursuit.t2)}" oninput="onTimeInput('${pk2}','edital.pursuit.t2',this.value,this)"
+                  class="w-full px-2 py-1.5 rounded-lg bg-tactical-panel border border-tactical-border text-sm font-mono font-bold text-white text-center focus:outline-none focus:border-tactical-accent" />
+                <div class="flex gap-1">
+                  <button onclick="toggleTimer('${pk2}','edital.pursuit.t2')" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${runningTimers[pk2] ? 'bg-red-500/20 text-red-400 border border-red-500/40' : 'bg-tactical-accent/15 text-tactical-accent border border-tactical-accent/40'}">${runningTimers[pk2] ? 'Pausar' : 'Iniciar'}</button>
+                  <button onclick="resetTimer('${pk2}','edital.pursuit.t2')" class="px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white text-xs">↺</button>
+                </div>
+              </div>
             </div>
           </section>`;
       } else {
+        const km = 'cser_moto', kc = 'cser_car';
         html += `
           <section class="tactical-panel rounded-2xl p-4 sm:p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white">Acompanhamento (CSER)</h2>
+              <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white">Acompanhamentos (Moto & Carro)</h2>
               <div class="flex items-center gap-2">
-                <label class="text-[11px] text-zinc-400">Tempo mín.:</label>
-                <input type="text" inputmode="numeric" value="${escapeHtml(stu.cser.pursuitMin || '03:00')}"
-                  oninput="onTimeInput('cser_p_min','cser.pursuitMin',this.value,this)"
+                <label class="text-xs text-zinc-400">Mínimo:</label>
+                <input type="text" value="${escapeHtml(stu.cser.pursuitMin)}" oninput="onTimeInput('cser_pmin','cser.pursuitMin',this.value,this)"
                   class="w-16 px-2 py-1 rounded-lg bg-tactical-bg border border-tactical-border text-xs font-mono text-tactical-accent text-center focus:outline-none focus:border-tactical-accent" />
+                <span class="text-xs font-bold text-green-400">+${formatPts(r.bonusPts)} pts bônus</span>
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              ${renderTimerField('cser_p_car', 'cser.pursuitCar', stu.cser.pursuitCar, 'Acomp. Carro', false, false)}
-              ${renderTimerField('cser_p_moto', 'cser.pursuitMoto', stu.cser.pursuitMoto, 'Acomp. Moto', false, false)}
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-tactical-border/70">
-              <span class="text-zinc-400">Carro: <strong class="text-white font-mono">${formatPct(r.car.finalPct)}</strong> • Moto: <strong class="text-white font-mono">${formatPct(r.moto.finalPct)}</strong></span>
-              <span class="font-mono font-bold text-green-400">Bônus total: +${formatPts(r.bonusPts)} pts</span>
+              <div class="p-3 rounded-xl bg-tactical-bg border border-tactical-border space-y-2">
+                <div class="flex justify-between text-xs font-bold text-zinc-300"><span>Moto</span><span class="text-tactical-accent font-mono">${formatPct(r.moto.finalPct)} (+${formatPct(r.moto.bonusPct)})</span></div>
+                <input id="input-${km}" type="text" placeholder="00:00" value="${escapeHtml(stu.cser.pursuitMoto)}" oninput="onTimeInput('${km}','cser.pursuitMoto',this.value,this)"
+                  class="w-full px-2 py-1.5 rounded-lg bg-tactical-panel border border-tactical-border text-sm font-mono font-bold text-white text-center focus:outline-none focus:border-tactical-accent" />
+                <div class="flex gap-1">
+                  <button onclick="toggleTimer('${km}','cser.pursuitMoto')" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${runningTimers[km] ? 'bg-red-500/20 text-red-400 border border-red-500/40' : 'bg-tactical-accent/15 text-tactical-accent border border-tactical-accent/40'}">${runningTimers[km] ? 'Pausar' : 'Iniciar'}</button>
+                  <button onclick="resetTimer('${km}','cser.pursuitMoto')" class="px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white text-xs">↺</button>
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-tactical-bg border border-tactical-border space-y-2">
+                <div class="flex justify-between text-xs font-bold text-zinc-300"><span>Carro</span><span class="text-tactical-accent font-mono">${formatPct(r.car.finalPct)} (+${formatPct(r.car.bonusPct)})</span></div>
+                <input id="input-${kc}" type="text" placeholder="00:00" value="${escapeHtml(stu.cser.pursuitCar)}" oninput="onTimeInput('${kc}','cser.pursuitCar',this.value,this)"
+                  class="w-full px-2 py-1.5 rounded-lg bg-tactical-panel border border-tactical-border text-sm font-mono font-bold text-white text-center focus:outline-none focus:border-tactical-accent" />
+                <div class="flex gap-1">
+                  <button onclick="toggleTimer('${kc}','cser.pursuitCar')" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${runningTimers[kc] ? 'bg-red-500/20 text-red-400 border border-red-500/40' : 'bg-tactical-accent/15 text-tactical-accent border border-tactical-accent/40'}">${runningTimers[kc] ? 'Pausar' : 'Iniciar'}</button>
+                  <button onclick="resetTimer('${kc}','cser.pursuitCar')" class="px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white text-xs">↺</button>
+                </div>
+              </div>
             </div>
           </section>`;
       }
@@ -2109,340 +1760,172 @@
       renderFinalEvalOnly();
     }
 
-    function renderTimerField(key, path, val, label, isSelected, isAnnulled) {
-      const running = !!runningTimers[key];
-      return `
-        <div class="p-3 rounded-xl bg-tactical-bg border border-tactical-border space-y-2 ${isSelected ? 'selected-attempt' : ''} ${isAnnulled ? 'annulled' : ''}">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">${escapeHtml(label)}</span>
-            <span class="text-[10px] font-mono ${running ? 'text-green-400' : 'text-zinc-500'}">${running ? '● RODANDO' : ''}</span>
+    function renderFinalEvalOnly() {
+      const stu = getActiveStudent();
+      const card = document.getElementById('final-eval-card');
+      if (!stu || (appState.currentTab !== 'edital' && appState.currentTab !== 'cser') || !card) return;
+      const r = computeEvaluation(stu, appState.currentTab);
+      updateProgressBar(stu, appState.currentTab);
+      const statusBadge = r.approved
+        ? '<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-green-500/20 text-green-400 border border-green-500/40">APROVADO</span>'
+        : '<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-red-500/20 text-red-400 border border-red-500/40">REPROVADO</span>';
+
+      card.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base sm:text-lg font-extrabold text-white">Avaliação Final — ${escapeHtml(formatStudentName(stu))}</h2>
+                ${statusBadge}
+                <span class="text-[11px] font-mono text-zinc-400 bg-tactical-bg px-2 py-0.5 rounded border border-tactical-border">Progresso: ${calcCompletionPct(stu, appState.currentTab)}%</span>
+              </div>
+              <p class="text-xs text-zinc-400">
+                Média Base: <strong class="text-white font-mono">${formatPct(r.baseAvg)}</strong> •
+                Bônus: <strong class="text-green-400 font-mono">+${formatPts(r.bonusPts)} pts</strong> •
+                Corte: <strong class="text-tactical-accent font-mono">${appState.minPct}%</strong> •
+                Data/Hora: <strong class="text-zinc-200 font-mono">${new Date().toLocaleString('pt-BR')}</strong>
+              </p>
+            </div>
+            <div class="text-left sm:text-right">
+              <div class="text-[10px] uppercase font-bold text-zinc-400">Nota Final</div>
+              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-tactical-accent">${formatPct(r.finalScore)}</div>
+            </div>
           </div>
-          <div class="flex items-center gap-1.5">
-            <input id="input-${key}" type="text" inputmode="numeric" placeholder="00:00"
-              value="${escapeHtml(val || '')}"
-              oninput="onTimeInput('${key}','${path}',this.value,this)"
-              class="timer-input flex-1 min-w-0 h-9 px-2.5 rounded-lg bg-tactical-panel border border-tactical-border text-sm font-mono font-bold text-white text-center focus:outline-none focus:border-tactical-accent" />
-            <button type="button" onclick="toggleTimer('${key}','${path}')"
-              class="h-9 px-3 rounded-lg text-xs font-bold transition ${running ? 'bg-red-500/20 border border-red-500 text-red-400' : 'bg-tactical-accent hover:bg-tactical-accentHover text-black'}">
-              ${running ? 'Pausar' : 'Iniciar'}
-            </button>
-            <button type="button" onclick="resetTimer('${key}','${path}')" title="Zerar"
-              class="h-9 px-2.5 rounded-lg bg-tactical-panel hover:bg-zinc-800 border border-tactical-border text-xs text-zinc-300 transition">
-              ↺
-            </button>
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-tactical-border">
+            <button onclick="downloadResultCardPNG()" class="px-3.5 py-2 rounded-xl bg-tactical-accent/10 hover:bg-tactical-accent/20 border border-tactical-accent/30 text-xs font-bold text-tactical-accent transition whitespace-nowrap">Baixar Card PNG</button>
+            <button onclick="copyDiscordSummary()" class="px-3.5 py-2 rounded-xl bg-tactical-accent/10 hover:bg-tactical-accent/20 border border-tactical-accent/30 text-xs font-bold text-tactical-accent transition whitespace-nowrap">Copiar Resumo (Simples)</button>
+            <button onclick="copyStyledDiscordSummary()" class="px-3.5 py-2 rounded-xl bg-tactical-accent/20 hover:bg-tactical-accent/30 border border-tactical-accent/50 text-xs font-bold text-tactical-accent transition whitespace-nowrap">Copiar Discord (Estilizado)</button>
+            <button onclick="saveToHistory()" class="px-4 py-2 rounded-xl bg-tactical-accent hover:bg-tactical-accentHover text-black text-xs font-bold transition whitespace-nowrap">Salvar no Histórico</button>
           </div>
         </div>`;
     }
 
-    function updateMinPct(val) {
-      const num = parseFloat(val);
-      appState.minPct = isNaN(num) ? 0 : Math.max(0, Math.min(100, num));
-      saveState();
-      renderFinalEvalOnly();
-    }
-
-    function renderFinalEvalOnly() {
-      const finalCard = document.getElementById('final-eval-card');
-      const stu = getActiveStudent();
-      const mode = appState.currentTab;
-      if (!finalCard || !stu || mode === 'home' || mode === 'history' || mode === 'questions') return;
-
-      const r = computeEvaluation(stu, mode);
-      updateProgressBar(stu, mode, r);
-
-      finalCard.innerHTML = `
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Resultado Final — ${mode === 'edital' ? 'Edital ROCAM' : 'CSER ROCAM'}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${r.approved ? 'bg-green-500/20 text-green-400 border border-green-500/40' : 'bg-red-500/20 text-red-400 border border-red-500/40'}">
-                ${r.approved ? 'APROVADO' : 'REPROVADO'}
-              </span>
-            </div>
-            <div class="flex flex-wrap items-baseline gap-3">
-              <span class="text-3xl sm:text-4xl font-extrabold font-mono text-tactical-accent">${formatPct(r.finalScore)}</span>
-              <span class="text-xs text-zinc-400 font-mono">Média base: ${formatPct(r.baseAvg)} • Bônus: +${formatPts(r.bonusPts)} • Corte: ${appState.minPct}%</span>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="saveToHistory()"
-              class="px-3.5 py-2 rounded-xl bg-tactical-accent hover:bg-tactical-accentHover text-black text-xs font-bold transition whitespace-nowrap">
-              💾 Salvar no Histórico
-            </button>
-            <button type="button" onclick="copyDiscordSummary()"
-              class="px-3 py-2 rounded-xl bg-tactical-bg hover:bg-zinc-800 border border-tactical-border text-xs font-bold text-zinc-200 transition whitespace-nowrap">
-              Copiar Simples
-            </button>
-            <button type="button" onclick="copyStyledDiscordSummary()"
-              class="px-3 py-2 rounded-xl bg-tactical-bg hover:bg-zinc-800 border border-tactical-accent/40 text-xs font-bold text-tactical-accent transition whitespace-nowrap">
-              Copiar Estilizado
-            </button>
-            <button type="button" onclick="downloadResultCardPNG()"
-              class="px-3 py-2 rounded-xl bg-tactical-bg hover:bg-zinc-800 border border-tactical-border text-xs font-bold text-sky-400 transition whitespace-nowrap">
-              ⬇ Baixar Card PNG
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
     function renderHomeDashboard(container) {
-      const all = Array.isArray(appState.history) ? appState.history : [];
-      const total = all.length;
-      const approvedList = all.filter(h => h.approved);
-      const approvedCount = approvedList.length;
-      const failedCount = total - approvedCount;
-      const approvalRate = total > 0 ? (approvedCount / total) * 100 : 0;
-      const avgScore = total > 0 ? all.reduce((acc, h) => acc + (Number(h.finalScore) || 0), 0) / total : 0;
-
-      const sortedByScore = [...all].sort((a, b) => (Number(b.finalScore) || 0) - (Number(a.finalScore) || 0));
-      const bestItem = sortedByScore[0] || null;
-      const top5 = sortedByScore.slice(0, 5);
-      const recent5 = all.slice(0, 5);
-
-      const calcModeStats = (modeKey) => {
-        const list = all.filter(h => h.mode === modeKey);
-        const t = list.length;
-        const ok = list.filter(h => h.approved).length;
-        const fail = t - ok;
-        const avg = t > 0 ? list.reduce((acc, h) => acc + (Number(h.finalScore) || 0), 0) / t : 0;
-        const rate = t > 0 ? (ok / t) * 100 : 0;
-        return { total: t, ok, fail, avg, rate };
-      };
-
-      const editalStats = calcModeStats('edital');
-      const cserStats = calcModeStats('cser');
+      const h = appState.history || [];
+      const total = h.length;
+      const approved = h.filter(x => x.approved).length;
+      const failed = total - approved;
+      const avgScore = total > 0 ? h.reduce((s, x) => s + (Number(x.finalScore) || 0), 0) / total : 0;
+      const maxScore = total > 0 ? Math.max(...h.map(x => Number(x.finalScore) || 0)) : 0;
+      const rate = total > 0 ? (approved / total) * 100 : 0;
+      const editalItems = h.filter(x => x.mode === 'edital');
+      const cserItems = h.filter(x => x.mode === 'cser');
+      const top5 = [...h].sort((a, b) => (b.finalScore || 0) - (a.finalScore || 0)).slice(0, 5);
 
       container.innerHTML = `
         <section class="space-y-6">
-          <!-- Cabeçalho da Tela Inicial -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Visão Geral das Avaliações</h2>
-              <p class="text-xs text-tactical-muted">Resumo automático de notas, aprovações, reprovações e médias do histórico salvo.</p>
-            </div>
+          <h2 class="text-lg font-extrabold text-white uppercase tracking-wider">Visão Geral das Avaliações</h2>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="tactical-panel rounded-2xl p-4"><div class="text-[11px] font-bold uppercase text-zinc-400">Total Avaliados</div><div class="text-2xl font-extrabold font-mono text-white mt-1">${total}</div></div>
+            <div class="tactical-panel rounded-2xl p-4"><div class="text-[11px] font-bold uppercase text-zinc-400">Aprovados</div><div class="text-2xl font-extrabold font-mono text-green-400 mt-1">${approved} <span class="text-xs font-normal text-zinc-400">(${formatPct(rate)})</span></div></div>
+            <div class="tactical-panel rounded-2xl p-4"><div class="text-[11px] font-bold uppercase text-zinc-400">Reprovados</div><div class="text-2xl font-extrabold font-mono text-red-400 mt-1">${failed}</div></div>
+            <div class="tactical-panel rounded-2xl p-4"><div class="text-[11px] font-bold uppercase text-zinc-400">Média Geral / Maior</div><div class="text-xl font-extrabold font-mono text-tactical-accent mt-1">${formatPct(avgScore)} <span class="text-xs text-zinc-400">/ ${formatPct(maxScore)}</span></div></div>
           </div>
-
-          <!-- Cards de KPIs Principais -->
-          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-            <div class="tactical-panel rounded-2xl p-4 space-y-1">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Total Avaliados</span>
-              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-white">${total}</div>
-              <p class="text-[11px] text-zinc-500">Edital + CSER</p>
-            </div>
-
-            <div class="tactical-panel rounded-2xl p-4 space-y-1">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-green-400">Aprovados</span>
-              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-green-400">${approvedCount}</div>
-              <p class="text-[11px] text-zinc-400">Taxa: <strong class="text-green-300 font-mono">${formatPct(approvalRate)}</strong></p>
-            </div>
-
-            <div class="tactical-panel rounded-2xl p-4 space-y-1">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-red-400">Reprovados</span>
-              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-red-400">${failedCount}</div>
-              <p class="text-[11px] text-zinc-400">Abaixo de <strong class="text-zinc-300 font-mono">${appState.minPct}%</strong></p>
-            </div>
-
-            <div class="tactical-panel rounded-2xl p-4 space-y-1">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-tactical-accent">Média Geral</span>
-              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-tactical-accent">${formatPct(avgScore)}</div>
-              <p class="text-[11px] text-zinc-500">Todas as provas</p>
-            </div>
-
-            <div class="tactical-panel rounded-2xl p-4 space-y-1 col-span-2 lg:col-span-1">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Maior Nota</span>
-              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-sky-400">${bestItem ? formatPct(bestItem.finalScore) : '0,0%'}</div>
-              <p class="text-[11px] text-zinc-400 truncate">${bestItem ? escapeHtml((bestItem.studentRank ? bestItem.studentRank + ' ' : '') + bestItem.studentName) : 'Sem registros'}</p>
-            </div>
-          </div>
-
-          <!-- Comparativo Edital ROCAM vs CSER ROCAM -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="tactical-panel rounded-2xl p-5 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">Edital ROCAM</h3>
-                <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 text-[10px] font-bold font-mono">${editalStats.total} aval.</span>
-              </div>
-              <div class="grid grid-cols-3 gap-2 text-center">
-                <div class="p-2.5 rounded-xl bg-tactical-bg border border-tactical-border">
-                  <div class="text-[10px] uppercase font-bold text-zinc-400">Média</div>
-                  <div class="text-base font-extrabold font-mono text-tactical-accent">${formatPct(editalStats.avg)}</div>
-                </div>
-                <div class="p-2.5 rounded-xl bg-tactical-bg border border-tactical-border">
-                  <div class="text-[10px] uppercase font-bold text-green-400">Aprovados</div>
-                  <div class="text-base font-extrabold font-mono text-green-400">${editalStats.ok}</div>
-                </div>
-                <div class="p-2.5 rounded-xl bg-tactical-bg border border-tactical-border">
-                  <div class="text-[10px] uppercase font-bold text-red-400">Reprovados</div>
-                  <div class="text-base font-extrabold font-mono text-red-400">${editalStats.fail}</div>
-                </div>
-              </div>
-              <div class="w-full h-2 bg-tactical-bg rounded-full overflow-hidden border border-tactical-border">
-                <div class="h-full bg-green-500 transition-all duration-300" style="width: ${editalStats.rate}%;"></div>
-              </div>
-              <div class="text-[11px] text-zinc-400 flex justify-between">
-                <span>Taxa de aprovação</span>
-                <span class="font-mono font-bold text-zinc-200">${formatPct(editalStats.rate)}</span>
-              </div>
+            <div class="tactical-panel rounded-2xl p-5 space-y-2">
+              <h3 class="text-sm font-extrabold uppercase text-blue-400">Edital ROCAM</h3>
+              <p class="text-xs text-zinc-400">Avaliações: <strong class="text-white font-mono">${editalItems.length}</strong> • Aprovados: <strong class="text-green-400 font-mono">${editalItems.filter(x => x.approved).length}</strong></p>
             </div>
-
-            <div class="tactical-panel rounded-2xl p-5 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">CSER ROCAM</h3>
-                <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-400 text-[10px] font-bold font-mono">${cserStats.total} aval.</span>
-              </div>
-              <div class="grid grid-cols-3 gap-2 text-center">
-                <div class="p-2.5 rounded-xl bg-tactical-bg border border-tactical-border">
-                  <div class="text-[10px] uppercase font-bold text-zinc-400">Média</div>
-                  <div class="text-base font-extrabold font-mono text-tactical-accent">${formatPct(cserStats.avg)}</div>
-                </div>
-                <div class="p-2.5 rounded-xl bg-tactical-bg border border-tactical-border">
-                  <div class="text-[10px] uppercase font-bold text-green-400">Aprovados</div>
-                  <div class="text-base font-extrabold font-mono text-green-400">${cserStats.ok}</div>
-                </div>
-                <div class="p-2.5 rounded-xl bg-tactical-bg border border-tactical-border">
-                  <div class="text-[10px] uppercase font-bold text-red-400">Reprovados</div>
-                  <div class="text-base font-extrabold font-mono text-red-400">${cserStats.fail}</div>
-                </div>
-              </div>
-              <div class="w-full h-2 bg-tactical-bg rounded-full overflow-hidden border border-tactical-border">
-                <div class="h-full bg-green-500 transition-all duration-300" style="width: ${cserStats.rate}%;"></div>
-              </div>
-              <div class="text-[11px] text-zinc-400 flex justify-between">
-                <span>Taxa de aprovação</span>
-                <span class="font-mono font-bold text-zinc-200">${formatPct(cserStats.rate)}</span>
-              </div>
+            <div class="tactical-panel rounded-2xl p-5 space-y-2">
+              <h3 class="text-sm font-extrabold uppercase text-purple-400">CSER ROCAM</h3>
+              <p class="text-xs text-zinc-400">Avaliações: <strong class="text-white font-mono">${cserItems.length}</strong> • Aprovados: <strong class="text-green-400 font-mono">${cserItems.filter(x => x.approved).length}</strong></p>
             </div>
           </div>
-
-          <!-- Top 5 Melhores Notas & Últimas Avaliações -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="tactical-panel rounded-2xl p-5 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">🏆 Top 5 Notas</h3>
-                <button onclick="historyTop5Only=true; historySort='highest'; switchTab('history');"
-                  class="text-[11px] font-bold text-tactical-accent hover:underline">Ver ranking</button>
-              </div>
-              ${top5.length === 0
-                ? '<div class="text-xs text-zinc-500 text-center py-6 bg-tactical-bg rounded-xl border border-tactical-border">Nenhuma avaliação registrada ainda.</div>'
-                : `<div class="space-y-2">${top5.map((h, i) => `
-                    <div class="p-2.5 rounded-xl bg-tactical-bg border border-tactical-border flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-2 min-w-0">
-                        <span class="px-1.5 py-0.5 rounded bg-tactical-accent/20 text-tactical-accent text-[10px] font-mono font-bold shrink-0">#${i + 1}</span>
-                        <span class="text-xs font-semibold text-white truncate">${escapeHtml((h.studentRank ? h.studentRank + ' ' : '') + h.studentName)}</span>
-                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${h.mode === 'edital' ? 'bg-blue-500/20 text-blue-400' : 'bg-purple-500/20 text-purple-400'}">${h.mode}</span>
-                      </div>
-                      <span class="text-xs font-mono font-bold shrink-0 ${h.approved ? 'text-green-400' : 'text-red-400'}">${formatPct(h.finalScore)}</span>
-                    </div>`).join('')}</div>`}
-            </div>
-
-            <div class="tactical-panel rounded-2xl p-5 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">🕒 Últimas Avaliações</h3>
-                <button onclick="switchTab('history')"
-                  class="text-[11px] font-bold text-tactical-accent hover:underline">Ver histórico</button>
-              </div>
-              ${recent5.length === 0
-                ? '<div class="text-xs text-zinc-500 text-center py-6 bg-tactical-bg rounded-xl border border-tactical-border">Nenhuma avaliação registrada ainda.</div>'
-                : `<div class="space-y-2">${recent5.map(h => `
-                    <div class="p-2.5 rounded-xl bg-tactical-bg border border-tactical-border flex items-center justify-between gap-2">
-                      <div class="min-w-0">
-                        <div class="flex items-center gap-1.5">
-                          <span class="text-xs font-semibold text-white truncate">${escapeHtml((h.studentRank ? h.studentRank + ' ' : '') + h.studentName)}</span>
-                          <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${h.mode === 'edital' ? 'bg-blue-500/20 text-blue-400' : 'bg-purple-500/20 text-purple-400'}">${h.mode}</span>
-                        </div>
-                        <span class="text-[10px] text-zinc-500">${escapeHtml(h.date)}</span>
-                      </div>
-                      <span class="text-xs font-mono font-bold shrink-0 ${h.approved ? 'text-green-400' : 'text-red-400'}">${formatPct(h.finalScore)}</span>
-                    </div>`).join('')}</div>`}
-            </div>
+          <div class="tactical-panel rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-extrabold uppercase text-tactical-accent">🏆 Top 5 Melhores Notas</h3>
+            ${top5.length === 0 ? '<p class="text-xs text-zinc-500">Nenhuma avaliação salva no histórico ainda.</p>' : top5.map((x, i) => `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-tactical-bg border border-tactical-border text-xs">
+                <div><span class="font-mono font-bold text-tactical-accent mr-2">#${i + 1}</span><strong class="text-white">${escapeHtml((x.studentRank ? x.studentRank + ' ' : '') + x.studentName)}</strong> <span class="uppercase text-[10px] text-zinc-500 ml-1">${x.mode}</span></div>
+                <div class="font-mono font-bold ${x.approved ? 'text-green-400' : 'text-red-400'}">${formatPct(x.finalScore)}</div>
+              </div>`).join('')}
           </div>
         </section>`;
     }
 
-    function renderQuestionsManager(container) {
-      ensureQuestionBank();
-      const mode = questionsManagerMode;
-      const list = appState.questionBank[mode] || [];
-
+    function renderManageTab(container) {
+      ensureBanks();
+      const qs = appState.questionBank[manageMode] || [];
+      const cs = appState.courseBank[manageMode] || [];
+      const rms = appState.rampBank[manageMode] || [];
       container.innerHTML = `
-        <section class="space-y-4">
-          <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="text-xs text-amber-200 leading-relaxed">
-              <strong class="text-amber-400">Área de configuração (Banco Padrão):</strong> aqui você apenas cria, edita ou remove as perguntas que aparecerão para os novos alunos.
-              Para <strong>aplicar a prova e marcar Certa/Errada</strong>, acesse <strong class="text-white">Edital ROCAM</strong> ou <strong class="text-white">CSER ROCAM</strong>.
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button onclick="switchTab('edital')" class="px-2.5 py-1 rounded-lg bg-tactical-panel hover:bg-zinc-800 border border-tactical-border text-[11px] font-bold text-tactical-accent transition whitespace-nowrap">
-                Ir para Edital
-              </button>
-              <button onclick="switchTab('cser')" class="px-2.5 py-1 rounded-lg bg-tactical-panel hover:bg-zinc-800 border border-tactical-border text-[11px] font-bold text-tactical-accent transition whitespace-nowrap">
-                Ir para CSER
-              </button>
-            </div>
-          </div>
-
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <section class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-base sm:text-lg font-extrabold text-white uppercase tracking-wider">⚙ Banco de Perguntas (${mode === 'edital' ? 'Edital ROCAM' : 'CSER ROCAM'})</h2>
-              <p class="text-xs text-tactical-muted">As alterações aqui valem para todos os novos alunos adicionados.</p>
+              <h2 class="text-lg font-extrabold text-white uppercase tracking-wider">Gerenciar Configurações</h2>
+              <p class="text-xs text-zinc-400">Edite aqui porcentagens, avaliadores, percursos, rampas, perguntas e o modelo de texto do histórico.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="flex items-center gap-1 bg-tactical-panel p-1 rounded-xl border border-tactical-border">
-                <button onclick="questionsManagerMode='edital'; renderAll();"
-                  class="px-3 py-1 rounded-lg text-xs font-bold transition ${mode === 'edital' ? 'bg-tactical-accent text-black' : 'text-zinc-400 hover:text-white'}">
-                  Edital ROCAM
-                </button>
-                <button onclick="questionsManagerMode='cser'; renderAll();"
-                  class="px-3 py-1 rounded-lg text-xs font-bold transition ${mode === 'cser' ? 'bg-tactical-accent text-black' : 'text-zinc-400 hover:text-white'}">
-                  CSER ROCAM
-                </button>
-              </div>
-              <button onclick="openQuestionModal('${mode}', -1)"
-                class="px-3.5 py-2 rounded-xl bg-tactical-accent hover:bg-tactical-accentHover text-black text-xs font-bold transition whitespace-nowrap">
-                + Adicionar Pergunta
-              </button>
+            <div class="flex items-center gap-1 bg-tactical-panel p-1 rounded-xl border border-tactical-border">
+              <button onclick="manageMode='edital'; renderAll();" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${manageMode==='edital'?'bg-tactical-accent text-black':'text-zinc-400 hover:text-white'}">Edital ROCAM</button>
+              <button onclick="manageMode='cser'; renderAll();" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${manageMode==='cser'?'bg-tactical-accent text-black':'text-zinc-400 hover:text-white'}">CSER ROCAM</button>
             </div>
           </div>
 
-          <div class="space-y-2.5">
-            ${list.map((item, idx) => {
-              const isMultiple = item.type === 'multiple' || (!item.type && Array.isArray(item.options));
+          <div class="tactical-panel rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+            <div class="space-y-1">
+              <label class="text-[10px] font-bold uppercase text-zinc-400">Nota de Corte (%)</label>
+              <input type="number" min="0" max="100" value="${appState.minPct}" oninput="updateMinPct(this.value)"
+                class="h-10 w-full px-3 rounded-xl bg-tactical-bg border border-tactical-border text-sm font-mono font-bold text-tactical-accent" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-[10px] font-bold uppercase text-zinc-400">Bônus / minuto extra</label>
+              <input type="number" min="0" step="0.5" value="${appState.bonusPerMin}" oninput="updateBonusPerMin(this.value)"
+                class="h-10 w-full px-3 rounded-xl bg-tactical-bg border border-tactical-border text-sm font-mono font-bold text-green-400" />
+            </div>
+            <button onclick="openEvaluatorModal()" class="h-10 px-4 rounded-xl bg-tactical-bg hover:bg-zinc-800 border border-tactical-accent/40 text-xs font-bold text-tactical-accent">Gerenciar Avaliadores</button>
+          </div>
+
+          <div class="tactical-panel rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-extrabold uppercase text-white">Percursos Padrão (${manageMode.toUpperCase()})</h3><button onclick="addBankCourse('${manageMode}')" class="px-3 py-1 rounded-lg bg-tactical-bg border border-tactical-accent/40 text-xs font-bold text-tactical-accent">+ Percurso</button></div>
+            <div class="space-y-2">${cs.map((c, idx) => `
+              <div class="flex items-center gap-2">
+                <input type="text" value="${escapeHtml(c.name)}" oninput="updateBankCourse('${manageMode}',${idx},'name',this.value)" class="flex-1 h-9 px-3 rounded-lg bg-tactical-bg border border-tactical-border text-xs text-white" />
+                <input type="text" value="${escapeHtml(c.avg)}" oninput="updateBankCourse('${manageMode}',${idx},'avg',this.value)" class="w-24 h-9 px-2 rounded-lg bg-tactical-bg border border-tactical-border text-xs font-mono text-tactical-accent text-center" />
+                ${cs.length > 1 ? `<button onclick="removeBankCourse('${manageMode}',${idx})" class="h-9 px-3 rounded-lg bg-red-500/15 border border-red-500/40 text-xs font-bold text-red-400">&times;</button>` : ''}
+              </div>`).join('')}</div>
+          </div>
+
+          <div class="tactical-panel rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-extrabold uppercase text-white">Rampas Padrão (${manageMode.toUpperCase()})</h3><button onclick="addBankRamp('${manageMode}')" class="px-3 py-1 rounded-lg bg-tactical-bg border border-tactical-accent/40 text-xs font-bold text-tactical-accent">+ Rampa</button></div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">${rms.map((n, idx) => `
+              <div class="flex items-center gap-1.5">
+                <input type="text" value="${escapeHtml(n)}" oninput="updateBankRamp('${manageMode}',${idx},this.value)" class="flex-1 h-9 px-3 rounded-lg bg-tactical-bg border border-tactical-border text-xs text-white" />
+                ${rms.length > 1 ? `<button onclick="removeBankRamp('${manageMode}',${idx})" class="h-9 px-2.5 rounded-lg bg-red-500/15 border border-red-500/40 text-xs font-bold text-red-400">&times;</button>` : ''}
+              </div>`).join('')}</div>
+          </div>
+
+          <div class="tactical-panel rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-extrabold uppercase text-white">Perguntas (${manageMode.toUpperCase()} — ${qs.length})</h3><button onclick="openQuestionModal('${manageMode}', -1)" class="px-3 py-1 rounded-lg bg-tactical-accent text-black text-xs font-bold">+ Pergunta</button></div>
+            <div class="space-y-2">${qs.map((q, idx) => {
+              const isMultiple = (q.type || (Array.isArray(q.options) ? 'multiple' : 'written')) === 'multiple';
+              const answerHtml = !isMultiple
+                ? `<div class="text-[11px] text-green-300 bg-green-500/10 border border-green-500/25 rounded-lg px-2.5 py-1.5"><strong class="text-green-400">Gabarito:</strong> ${escapeHtml(q.answer || '')}</div>`
+                : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">${(q.options || []).map((opt, oi) => {
+                    const isCorrect = oi === Number(q.correct);
+                    return `<div class="text-[11px] px-2.5 py-1.5 rounded-lg border ${isCorrect ? 'bg-green-500/15 border-green-500/40 text-green-300 font-semibold' : 'bg-tactical-panel border-tactical-border text-zinc-400'}">
+                      <span class="font-mono font-bold mr-1">${['A','B','C','D'][oi]})</span>${escapeHtml(opt)}${isCorrect ? ' <span class="text-green-400 ml-1">✓</span>' : ''}
+                    </div>`;
+                  }).join('')}</div>`;
               return `
-                <div class="tactical-panel rounded-2xl p-4 space-y-2.5">
-                  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-                    <div class="flex-1 space-y-1">
-                      <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-tactical-accent font-mono text-xs font-bold">#${idx + 1}</span>
-                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${isMultiple ? 'bg-purple-500/20 text-purple-400' : 'bg-blue-500/20 text-blue-400'}">
-                          ${isMultiple ? 'Múltipla Escolha' : 'Gabarito Escrito'}
-                        </span>
-                      </div>
-                      <p class="text-xs sm:text-sm font-semibold text-white leading-snug">${escapeHtml(item.q)}</p>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      <button onclick="openQuestionModal('${mode}', ${idx})"
-                        class="px-2.5 py-1 rounded-lg bg-tactical-bg hover:bg-zinc-800 border border-tactical-border text-[11px] font-semibold text-zinc-200 transition">
-                        ✏️ Editar
-                      </button>
-                      ${list.length > 1 ? `<button onclick="removeQuestion('${mode}', ${idx})"
-                        class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-[11px] font-bold text-red-400 transition">
-                        Remover
-                      </button>` : ''}
-                    </div>
+              <div class="p-3 rounded-xl bg-tactical-bg border border-tactical-border space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="text-xs font-semibold text-white leading-snug"><span class="text-tactical-accent font-mono mr-1.5">${idx + 1}.</span>${escapeHtml(q.q)}</div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="openQuestionModal('${manageMode}',${idx})" class="px-2 py-1 rounded-lg bg-tactical-panel border border-tactical-border text-xs text-zinc-300">✏️</button>
+                    <button onclick="removeBankQuestion('${manageMode}',${idx})" class="px-2 py-1 rounded-lg bg-red-500/15 border border-red-500/40 text-xs text-red-400">&times;</button>
                   </div>
-                  ${!isMultiple
-                    ? `<div class="text-[11px] text-green-300 bg-green-500/10 border border-green-500/25 rounded-lg px-2.5 py-1.5"><strong class="text-green-400">Gabarito:</strong> ${escapeHtml(item.answer || '')}</div>`
-                    : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${(item.options || []).map((opt, oi) => {
-                        const isCorrect = oi === item.correct;
-                        const letter = ['A', 'B', 'C', 'D'][oi] || '';
-                        return `<div class="text-[11px] px-2.5 py-1.5 rounded-lg border ${isCorrect ? 'bg-green-500/15 border-green-500/40 text-green-300 font-semibold' : 'bg-tactical-bg border-tactical-border text-zinc-400'}">
-                          <span class="font-mono font-bold mr-1">${letter})</span>${escapeHtml(opt)}${isCorrect ? ' <span class="text-green-400 ml-1">✓</span>' : ''}
-                        </div>`;
-                      }).join('')}</div>`}
-                </div>`;
-            }).join('')}
+                </div>
+                ${answerHtml}
+              </div>`;
+            }).join('')}</div>
+          </div>
+
+          <div class="tactical-panel rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold uppercase text-white">Modelo de Texto do Histórico</h3>
+              <button onclick="resetSummaryTemplate()" class="px-3 py-1 rounded-lg bg-tactical-bg border border-tactical-border text-xs text-zinc-300 hover:text-white">Restaurar Padrão</button>
+            </div>
+            <p class="text-[11px] text-zinc-400">Variáveis: <code class="text-tactical-accent">{aluno}</code>, <code class="text-tactical-accent">{nota}</code>, <code class="text-tactical-accent">{status}</code>, <code class="text-tactical-accent">{perguntas}</code>, <code class="text-tactical-accent">{rampas}</code>, <code class="text-tactical-accent">{acompanhamento}</code>, <code class="text-tactical-accent">{percursos}</code>, <code class="text-tactical-accent">{avaliador}</code>, <code class="text-tactical-accent">{data}</code></p>
+            <textarea rows="8" oninput="updateSummaryTemplate(this.value)" class="w-full p-3 rounded-xl bg-tactical-bg border border-tactical-border text-xs font-mono text-white focus:outline-none focus:border-tactical-accent">${escapeHtml(appState.summaryTemplate)}</textarea>
           </div>
         </section>`;
     }
@@ -2455,140 +1938,78 @@
         return (h.studentName || '').toLowerCase().includes(q)
           || (h.studentRank || '').toLowerCase().includes(q)
           || (h.studentCode || '').toLowerCase().includes(q)
-          || (h.evaluator || '').toLowerCase().includes(q)
-          || (h.evaluatorId || '').toLowerCase().includes(q);
+          || (h.evaluator || '').toLowerCase().includes(q);
       });
-
-      if (historySort === 'highest') {
-        items = [...items].sort((a, b) => (b.finalScore || 0) - (a.finalScore || 0));
-      } else if (historySort === 'lowest') {
-        items = [...items].sort((a, b) => (a.finalScore || 0) - (b.finalScore || 0));
-      }
-
-      if (historyTop5Only) {
-        items = [...items].sort((a, b) => (b.finalScore || 0) - (a.finalScore || 0)).slice(0, 5);
-      }
+      if (historySort === 'highest') items = [...items].sort((a, b) => (b.finalScore || 0) - (a.finalScore || 0));
+      else if (historySort === 'lowest') items = [...items].sort((a, b) => (a.finalScore || 0) - (b.finalScore || 0));
+      if (historyTop5Only) items = [...items].sort((a, b) => (b.finalScore || 0) - (a.finalScore || 0)).slice(0, 5);
 
       container.innerHTML = `
         <section class="space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h2 class="text-base font-extrabold text-white uppercase tracking-wider">Histórico de Avaliações (${items.length})</h2>
             <div class="flex flex-wrap items-center gap-2">
-              <input type="text" placeholder="Buscar aluno, patente, ID ou avaliador..." value="${escapeHtml(historySearch)}"
+              <input type="text" placeholder="Buscar aluno, ID ou avaliador..." value="${escapeHtml(historySearch)}"
                 oninput="historySearch=this.value; renderAll();"
                 class="px-3 py-1.5 rounded-xl bg-tactical-panel border border-tactical-border text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent" />
-              <select onchange="historyFilter=this.value; renderAll();"
-                class="px-3 py-1.5 rounded-xl bg-tactical-panel border border-tactical-border text-xs text-white focus:outline-none focus:border-tactical-accent">
+              <select onchange="historyFilter=this.value; renderAll();" class="px-3 py-1.5 rounded-xl bg-tactical-panel border border-tactical-border text-xs text-white">
                 <option value="all" ${historyFilter === 'all' ? 'selected' : ''}>Todos</option>
                 <option value="edital" ${historyFilter === 'edital' ? 'selected' : ''}>Edital ROCAM</option>
                 <option value="cser" ${historyFilter === 'cser' ? 'selected' : ''}>CSER ROCAM</option>
               </select>
-              <select onchange="historySort=this.value; renderAll();"
-                class="px-3 py-1.5 rounded-xl bg-tactical-panel border border-tactical-border text-xs text-white focus:outline-none focus:border-tactical-accent">
+              <select onchange="historySort=this.value; renderAll();" class="px-3 py-1.5 rounded-xl bg-tactical-panel border border-tactical-border text-xs text-white">
                 <option value="recent" ${historySort === 'recent' ? 'selected' : ''}>Mais recentes</option>
                 <option value="highest" ${historySort === 'highest' ? 'selected' : ''}>Maior Nota</option>
                 <option value="lowest" ${historySort === 'lowest' ? 'selected' : ''}>Menor Nota</option>
               </select>
-              <button onclick="historyTop5Only=!historyTop5Only; renderAll();"
-                class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${historyTop5Only ? 'bg-tactical-accent text-black border-tactical-accent' : 'bg-tactical-panel border-tactical-border text-tactical-accent hover:bg-zinc-800'}">
-                🏆 Top 5
-              </button>
+              <button onclick="historyTop5Only=!historyTop5Only; renderAll();" class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${historyTop5Only ? 'bg-tactical-accent text-black border-tactical-accent' : 'bg-tactical-panel border-tactical-border text-tactical-accent'}">🏆 Top 5</button>
             </div>
           </div>
           ${items.length === 0
             ? '<div class="tactical-panel rounded-2xl p-10 text-center text-sm text-zinc-500">Nenhuma avaliação registrada ainda.</div>'
-            : `<div class="space-y-3">${items.map((h, rankIdx) => {
-                const histStuName = h.studentRank ? `${h.studentRank} ${h.studentName}` : h.studentName;
-                const evalLabel = formatEvaluatorLabel(h.evaluator, h.evaluatorId);
-                return `
+            : `<div class="space-y-3">${items.map((h, i) => `
                 <div class="tactical-panel rounded-2xl p-4 space-y-2">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-2">
-                      ${historyTop5Only || historySort === 'highest' ? `<span class="px-2 py-0.5 rounded bg-tactical-accent/20 text-tactical-accent text-[10px] font-mono font-bold">#${rankIdx + 1}</span>` : ''}
+                      ${historyTop5Only || historySort === 'highest' ? `<span class="px-2 py-0.5 rounded bg-tactical-accent/20 text-tactical-accent text-[10px] font-mono font-bold">#${i + 1}</span>` : ''}
                       <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${h.mode === 'edital' ? 'bg-blue-500/20 text-blue-400' : 'bg-purple-500/20 text-purple-400'}">${h.mode}</span>
-                      <span class="text-sm font-bold text-white">${escapeHtml(histStuName)}${h.studentCode ? ` (#${escapeHtml(h.studentCode)})` : ''}</span>
+                      <span class="text-sm font-bold text-white">${escapeHtml((h.studentRank ? h.studentRank + ' ' : '') + h.studentName)}${h.studentCode ? ` (#${escapeHtml(h.studentCode)})` : ''}</span>
                       <span class="text-xs font-mono font-bold ${h.approved ? 'text-green-400' : 'text-red-400'}">${formatPct(h.finalScore)} — ${h.approved ? 'APROVADO' : 'REPROVADO'}</span>
-                      ${evalLabel ? `<span class="px-2 py-0.5 rounded bg-zinc-800 text-[10px] text-zinc-300">Avaliador: ${escapeHtml(evalLabel)}</span>` : ''}
                     </div>
                     <span class="text-[11px] text-zinc-500">${escapeHtml(h.date)}</span>
                   </div>
                   <p class="text-xs text-zinc-300 font-mono bg-tactical-bg p-2.5 rounded-xl border border-tactical-border break-words whitespace-pre-line">${escapeHtml(h.summary)}</p>
                   <div class="flex flex-wrap justify-end gap-2">
-                    <button onclick="copyTextToClipboard(appState.history.find(x=>x.id==='${h.id}').summary,'Resumo simples copiado!')"
-                      class="px-3 py-1 rounded-lg bg-tactical-accent/10 hover:bg-tactical-accent/20 border border-tactical-accent/30 text-[11px] font-bold text-tactical-accent">Copiar Simples</button>
-                    <button onclick="copyTextToClipboard((appState.history.find(x=>x.id==='${h.id}').styledSummary || appState.history.find(x=>x.id==='${h.id}').summary),'Resumo estilizado copiado!')"
-                      class="px-3 py-1 rounded-lg bg-tactical-accent/20 hover:bg-tactical-accent/30 border border-tactical-accent/50 text-[11px] font-bold text-tactical-accent">Copiar Estilizado</button>
-                    <button onclick="deleteHistoryItem('${h.id}')"
-                      class="px-3 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-[11px] font-bold text-red-400">Excluir</button>
+                    <button onclick="copyTextToClipboard(appState.history.find(x=>x.id==='${h.id}').summary,'Resumo simples copiado!')" class="px-3 py-1 rounded-lg bg-tactical-accent/10 border border-tactical-accent/30 text-[11px] font-bold text-tactical-accent">Copiar Simples</button>
+                    <button onclick="copyTextToClipboard((appState.history.find(x=>x.id==='${h.id}').styledSummary || appState.history.find(x=>x.id==='${h.id}').summary),'Resumo estilizado copiado!')" class="px-3 py-1 rounded-lg bg-tactical-accent/20 border border-tactical-accent/50 text-[11px] font-bold text-tactical-accent">Copiar Estilizado</button>
+                    <button onclick="deleteHistoryItem('${h.id}')" class="px-3 py-1 rounded-lg bg-red-500/15 border border-red-500/40 text-[11px] font-bold text-red-400">Excluir</button>
                   </div>
-                </div>`;
-              }).join('')}</div>`}
+                </div>`).join('')}</div>`}
         </section>`;
     }
 
-    function copyDiscordSummary() {
-      const stu = getActiveStudent();
-      if (!stu) return;
-      const mode = appState.currentTab;
-      if (mode === 'history') return;
-      const r = computeEvaluation(stu, mode);
-      const text = buildDiscordSummaryText(stu, mode, r);
-      copyTextToClipboard(text, 'Resumo simples copiado!');
-    }
-
-    function copyStyledDiscordSummary() {
-      const stu = getActiveStudent();
-      if (!stu) return;
-      const mode = appState.currentTab;
-      if (mode === 'history') return;
-      const r = computeEvaluation(stu, mode);
-      const text = buildStyledDiscordSummaryText(stu, mode, r);
-      copyTextToClipboard(text, 'Resumo estilizado copiado para o Discord!');
-    }
-
-    // Atalho global de teclado: Barra de espaço inicia/pausa o último cronômetro ativo/focado
     document.addEventListener('keydown', (e) => {
       if (e.code === 'Space') {
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
-        if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) {
-          return;
-        }
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) return;
         const activeKeys = Object.keys(runningTimers);
-        let targetKey = null;
-        let targetPath = null;
-        if (lastFocusedTimer) {
-          targetKey = lastFocusedTimer.key;
-          targetPath = lastFocusedTimer.path;
-        } else if (activeKeys.length > 0) {
-          targetKey = activeKeys[0];
-          targetPath = runningTimers[targetKey].path;
-        }
-        if (targetKey && targetPath) {
-          e.preventDefault();
-          toggleTimer(targetKey, targetPath);
-        }
+        let k = lastFocusedTimer ? lastFocusedTimer.key : (activeKeys[0] || null);
+        let p = lastFocusedTimer ? lastFocusedTimer.path : (k ? runningTimers[k].path : null);
+        if (k && p) { e.preventDefault(); toggleTimer(k, p); }
       }
     });
 
     function showToast(msg) {
       const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
+      el.textContent = msg; el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
     }
 
     function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    // =========================================================================
-    // INICIALIZAÇÃO
-    // =========================================================================
     loadState();
     renderAll();
   </script>
