@@ -442,21 +442,16 @@
     ];
 
     const DEFAULT_CSER_QUESTIONS = [
-      { q: 'Qual é o percentual mínimo de aproveitamento geral exigido em todas as etapas do processo seletivo para aprovação no CSER?', type: 'multiple', options: ['75%', '80%', '85%', '90%'], correct: 1 },
-      { q: 'Quais são os únicos cargos autorizados a realizar a Avaliação de Consistência Operacional e aplicar bonificações, penalidades ou observações durante o CSER?', type: 'multiple', options: ['Qualquer Piloto Elite já formado', 'Gestor, Sub-Gestor e Supervisor', 'Comando Geral da PMC e Instrutor Auxiliar', 'Apenas o Gestor da ROCAM'], correct: 1 },
-      { q: 'Sobre a hierarquia e autoridade do Piloto Elite dentro da unidade, assinale a alternativa CORRETA:', type: 'multiple', options: ['O Piloto Elite assume o comando sobre qualquer Supervisor em ocorrências de COD5.', 'O Piloto Elite possui prioridade operacional, porém não possui autoridade superior ao Supervisor.', 'O Piloto Elite pode aplicar punições disciplinares diretas a Pilotos Probatórios.', 'O Piloto Elite responde apenas ao Gestor, sendo isento da hierarquia de supervisão.'], correct: 1 },
-      { q: 'Durante um acompanhamento intenso, o rádio fica congestionado, informações são alteradas repentinamente e um avaliador começa a cobrar decisões rápidas em tom elevado. Segundo a estrutura do CSER, o que está sendo aplicado?', type: 'multiple', options: ['Penalidade disciplinar por falha de modulação', 'Fator Pressão Psicológica (sobrecarga de rádio, alteração de cenários e pressão verbal)', 'Critério de reprovação imediata por descontrole', 'Avaliação exclusiva de pilotagem técnica'], correct: 1 },
-      { q: 'Qual das alternativas abaixo NÃO faz parte das 4 etapas avaliativas principais listadas no módulo "Etapas do Curso"?', type: 'multiple', options: ['Conhecimento Operacional', 'Pilotagem Técnica', 'Comunicação e Modulação', 'Abordagem de Rotina e Revista Veicular'], correct: 3 },
-      { q: 'Nos treinamentos práticos de "Percursos e Rampas", quais são os dois circuitos oficiais e a quantidade total de rampas avaliadas?', type: 'multiple', options: ['Percurso Praia (Corredor Estreito) e Percurso Trilhos (Velocidade Controlada), com 15 rampas.', 'Percurso Porto e Percurso Esgoto, com 12 rampas.', 'Percurso Praia e Percurso Galpão, com 10 rampas.', 'Percurso Trilhos e Percurso Del Perro, com 15 rampas.'], correct: 0 },
-      { q: 'Você está em patrulhamento como Piloto Elite e um Piloto Probatório comete um erro de posicionamento durante um cerco. Qual deve ser a sua atitude conforme as diretrizes internas?', type: 'multiple', options: ['Assumir a frente cortando a linha dele e repreendê-lo no rádio aberto para dar exemplo.', 'Manter a postura exemplar, auxiliar o operador com inteligência operacional e preservar a organização da unidade sem agir por ego.', 'Abandonar o acompanhamento para reportar imediatamente a falha ao Supervisor.', 'Assumir o comando total da operação e ordenar que o probatório retorne ao batalhão.'], correct: 1 },
-      { q: 'Qual das opções abaixo é uma atribuição permitida ao Piloto Elite conforme o manual?', type: 'multiple', options: ['Alterar os critérios de pontuação do CSER', 'Patrulhar sozinho e assumir operações na ausência de um Supervisor', 'Remover patentes de operadores incompatíveis', 'Dispensar o uso do fardamento oficial em serviço'], correct: 1 },
-      { q: 'Em relação aos percursos oficiais, qual característica técnica é exigida especificamente no "Percurso Trilhos"?', type: 'multiple', options: ['Salto contínuo em alta velocidade', 'Corredor estreito', 'Velocidade controlada', 'Acompanhamento em dupla sincronizada'], correct: 2 },
-      { q: 'Qual conjunto de comportamentos é classificado expressamente como "Conduta Incompatível" e pode resultar na remoção da patente Elite pela Coordenação?', type: 'multiple', options: ['Falha mecânica na viatura, queda em rampa difícil e pedido de apoio', 'Ego excessivo, brincadeiras em operação, descontrole emocional e abuso operacional', 'Assumir operação sem Supervisor, patrulhar sozinho e moldar estratégia', 'Sugerir posicionamento tático, auxiliar em treinamentos e liderar COD5'], correct: 1 },
-      { q: 'O que o uso do Fardamento Oficial Elite ROCAM (Padrão ou VIP) representa dentro da corporação?', type: 'multiple', options: ['Isenção de regras gerais da PMC e liberdade total de ação', 'Responsabilidade, prestígio, liderança e confiança operacional', 'Apenas antiguidade dentro da divisão de motocicletas', 'Autoridade administrativa sobre os demais setores'], correct: 1 },
-      { q: 'Durante uma perseguição de alto risco (COD5), você é o primário como Piloto Elite, mas perde o visual momentaneamente após uma rampa. Qual é a conduta esperada na etapa de Comunicação e Modulação?', type: 'multiple', options: ['Manter silêncio no rádio até recuperar o visual para não demonstrar falha.', 'Comunicar de forma clara, objetiva e profissional a perda do visual, última direção conhecida e coordenar o reposicionamento da equipe.', 'Passar a modulação para o último piloto da fila sem informar a direção.', 'Acelerar sem critério ignorando o controle emocional para compensar o atraso.'], correct: 1 },
-      { q: 'Qual é o verdadeiro propósito do CSER descrito nas Considerações Finais do manual?', type: 'multiple', options: ['Formar pilotos rápidos para vencer perseguições individuais.', 'Criar um grupo fechado com privilégios dentro da PMC.', 'Selecionar operadores capazes de liderar, decidir sob pressão, sustentar postura operacional e representar o mais alto padrão da ROCAM.', 'Substituir a função dos Supervisores nas ocorrências diárias.'], correct: 2 },
-      { q: 'Além da habilidade de pilotagem, quais são os 4 pilares citados logo na Introdução do CSER que definem um Piloto Elite?', type: 'multiple', options: ['Velocidade, agressividade, autonomia e hierarquia', 'Liderança, tomada de decisão, profissionalismo e capacidade de operar sob extrema pressão', 'Modulação, cerco, patrulhamento solo e instrução', 'Disciplina, tempo de casa, fardamento e controle de rádio'], correct: 1 },
-      { q: 'Se durante o curso um candidato apresentar excelente desempenho nas 15 rampas e nos percursos, mas demonstrar falta de postura e desrespeito às diretrizes internas, o que ocorre?', type: 'multiple', options: ['Ele é aprovado normalmente, pois a pilotagem técnica tem peso maior.', 'Ele ganha bonificação operacional pelas rampas e compensa a falha disciplinar.', 'Ele sofre penalidades disciplinares ou até eliminação imediata, pois a avaliação exige consistência operacional e postura em todas as frentes.', 'Ele recebe o Fardamento Padrão em vez do VIP.'], correct: 2 }
+      { q: 'Qual é a principal responsabilidade de um Piloto Elite dentro da ROCAM?', type: 'written', answer: 'Representar o mais alto padrão operacional da unidade, liderar com exemplo, tomar decisões sob pressão, auxiliar pilotos menos experientes e sustentar a postura e a organização da equipe.' },
+      { q: 'Se você for o Piloto Elite de maior patente acordado em serviço e não houver um Supervisor presente, o que você deve fazer?', type: 'written', answer: 'Assumir a organização operacional das ocorrências e da rede de rádio com responsabilidade, orientar a equipe sem agir por ego e manter o alinhamento com as diretrizes da unidade.' },
+      { q: 'O Piloto Elite possui prioridade operacional, mas qual é o limite da sua autoridade em relação ao Supervisor?', type: 'written', answer: 'O Piloto Elite não possui autoridade superior ao Supervisor. Deve respeitar a hierarquia, acatar ordens superiores e nunca usar a patente para impor ego ou desrespeitar a supervisão.' },
+      { q: 'O lema do curso é "A pressão revela o Elite". Como você deve reagir diante de forte pressão verbal ou caos operacional no rádio durante uma ocorrência?', type: 'written', answer: 'Manter o controle emocional, filtrar o excesso de comunicação, modular de forma clara e objetiva e tomar decisões racionais para estabilizar a operação.' },
+      { q: 'Em uma situação de QRR ou COD5 com múltiplos acompanhamentos simultâneos, qual papel o Piloto Elite deve estar pronto para assumir?', type: 'written', answer: 'Liderar o acompanhamento primário quando necessário, modular e organizar a rede de rádio, dar suporte tático/cerco ou se adaptar rapidamente conforme a necessidade da equipe.' },
+      { q: 'Se durante uma perseguição de alto risco você perder o visual do veículo suspeito após uma rampa, qual deve ser a sua conduta na comunicação?', type: 'written', answer: 'Informar imediatamente e com clareza a perda do visual, repassar a última direção conhecida e coordenar o reposicionamento da equipe, sem manter silêncio no rádio.' },
+      { q: 'Ao patrulhar sozinho — uma autonomia permitida ao Piloto Elite —, o que é mais importante para evitar falhas operacionais?', type: 'written', answer: 'Manter a disciplina tática, não se expor a riscos desnecessários, comunicar constantemente a sua situação no rádio e solicitar apoio sempre que a ocorrência escalar.' },
+      { q: 'Se um Piloto Probatório cometer um erro de posicionamento durante um cerco, qual deve ser a atitude do Piloto Elite?', type: 'written', answer: 'Corrigir a situação com inteligência operacional, preservar a organização da unidade, orientar o probatório de forma construtiva e jamais repreendê-lo de forma tóxica ou por ego no rádio aberto.' },
+      { q: 'O que o uso do Fardamento Oficial Elite ROCAM representa dentro da corporação?', type: 'written', answer: 'Não representa privilégio ou isenção de regras, mas sim responsabilidade, prestígio, liderança e confiança operacional depositada pela coordenação.' },
+      { q: 'Por que a postura disciplinar tem tanto peso quanto a habilidade de pilotagem nas rampas e percursos (Praia e Trilhos) para a aprovação no CSER?', type: 'written', answer: 'Porque o CSER exige consistência operacional completa. De nada adianta pilotar bem se houver toxicidade, ego excessivo ou quebra de hierarquia — condutas que geram reprovação ou perda imediata da patente.' }
     ];
 
     let appState = {
@@ -479,7 +474,7 @@
       },
       questionBank: {
         edital: DEFAULT_EDITAL_QUESTIONS.map(q => ({ ...q })),
-        cser: DEFAULT_CSER_QUESTIONS.map(q => ({ ...q, options: [...q.options] }))
+        cser: DEFAULT_CSER_QUESTIONS.map(q => ({ ...q }))
       },
       history: [],
       students: [],
@@ -560,7 +555,7 @@
         appState.questionBank.edital = DEFAULT_EDITAL_QUESTIONS.map(q => ({ ...q }));
       }
       if (!Array.isArray(appState.questionBank.cser) || appState.questionBank.cser.length === 0) {
-        appState.questionBank.cser = DEFAULT_CSER_QUESTIONS.map(q => ({ ...q, options: [...q.options] }));
+        appState.questionBank.cser = DEFAULT_CSER_QUESTIONS.map(q => ({ ...q }));
       }
       if (typeof appState.summaryTemplate !== 'string' || !appState.summaryTemplate.trim()) {
         appState.summaryTemplate = DEFAULT_SUMMARY_TEMPLATE;
@@ -1155,7 +1150,7 @@
 
       titleEl.textContent = idx === -1 ? `Adicionar Pergunta (${mode.toUpperCase()})` : `Editar Pergunta #${idx + 1} (${mode.toUpperCase()})`;
       if (idx === -1) {
-        const defaultType = mode === 'cser' ? 'multiple' : 'written';
+        const defaultType = 'written';
         typeEl.value = defaultType;
         toggleQuestionModalType(defaultType);
         textEl.value = '';
@@ -1366,11 +1361,6 @@
         patente: patenteIdx >= 0 ? (cols[patenteIdx] || '—') : '—',
         tempoCidade: tempoIdx >= 0 ? (cols[tempoIdx] || '—') : '—'
       }));
-    }
-
-    function countCsvDataRows(csvText) {
-      const rows = parseCsvRows(csvText);
-      return Math.max(0, rows.length - 1);
     }
 
     function importFormsCSV(event, target = 'edital') {
