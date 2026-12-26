@@ -455,9 +455,12 @@
         edital: DEFAULT_EDITAL_QUESTIONS.map(q => ({ ...q })),
         cser: DEFAULT_CSER_QUESTIONS.map(q => ({ ...q, options: [...q.options] }))
       },
-      activeStudentId: null,
+      history: [],
       students: [],
-      history: []
+      activeStudentId: null,
+      formsCount: 0,
+      formsUpdatedAt: '',
+      formsCsvUrl: ''
     };
 
     // Web Audio API
@@ -531,50 +534,14 @@
       if (typeof appState.summaryTemplate !== 'string' || !appState.summaryTemplate.trim()) {
         appState.summaryTemplate = DEFAULT_SUMMARY_TEMPLATE;
       }
-    }
-
-    function cloneQuestion(q) {
-      const type = q.type || (Array.isArray(q.options) ? 'multiple' : 'written');
-      if (type === 'multiple') {
-        return { q: q.q || '', type: 'multiple', options: Array.isArray(q.options) ? [...q.options] : ['', '', '', ''], correct: Number(q.correct) || 0, status: null };
+      if (typeof appState.formsCount !== 'number' || isNaN(appState.formsCount)) {
+        appState.formsCount = 0;
       }
-      return { q: q.q || '', type: 'written', answer: q.answer || '', status: null };
-    }
-
-    function createStudent(name, idCode = '', rank = '') {
-      ensureBanks();
-      const uid = 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-      return {
-        id: uid,
-        name: name.trim(),
-        code: (idCode || '').trim(),
-        rank: (rank || '').trim(),
-        edital: {
-          courses: appState.courseBank.edital.map(c => ({ name: c.name, avg: c.avg, t1: '', t2: '' })),
-          ramps: appState.rampBank.edital.map(n => ({ name: n, status: null })),
-          pursuit: { min: '02:00', t1: '', t2: '' },
-          questions: appState.questionBank.edital.map(cloneQuestion)
-        },
-        cser: {
-          courses: appState.courseBank.cser.map(c => ({ name: c.name, avg: c.avg, t1: '', t2: '' })),
-          ramps: appState.rampBank.cser.map(n => ({ name: n, status: null })),
-          pursuitMin: '03:00',
-          pursuitMoto: '',
-          pursuitCar: '',
-          questions: appState.questionBank.cser.map(cloneQuestion)
-        }
-      };
-    }
-
-    function ensureStudentQuestions(stu) {
-      ensureBanks();
-      if (!stu.edital) stu.edital = {};
-      if (!Array.isArray(stu.edital.questions) || stu.edital.questions.length === 0) {
-        stu.edital.questions = appState.questionBank.edital.map(cloneQuestion);
+      if (typeof appState.formsUpdatedAt !== 'string') {
+        appState.formsUpdatedAt = '';
       }
-      if (!stu.cser) stu.cser = {};
-      if (!Array.isArray(stu.cser.questions) || stu.cser.questions.length === 0) {
-        stu.cser.questions = appState.questionBank.cser.map(cloneQuestion);
+      if (typeof appState.formsCsvUrl !== 'string') {
+        appState.formsCsvUrl = '';
       }
     }
 
@@ -612,6 +579,7 @@
       } catch (e) {
         console.warn('Erro ao carregar localStorage:', e);
       }
+      if (!Array.isArray(appState.students)) appState.students = [];
       // Sempre abre na tela inicial limpa, mantendo alunos e histórico salvos
       appState.currentTab = 'home';
       appState.activeStudentId = null;
@@ -1345,21 +1313,87 @@
       showToast('Modelo padrão restaurado!');
     }
 
-    // RESUMOS & HISTÓRICO
-    function buildDiscordSummaryText(stu, mode, r) {
-      const statusTxt = r.approved ? 'APROVADO' : 'REPROVADO';
-      const displayName = formatStudentName(stu);
-      const studentLabel = stu.code ? `${displayName} (${stu.code})` : displayName;
-      const dateNow = new Date().toLocaleString('pt-BR');
-      const evalLabel = getSelectedEvaluatorsLabel() || 'Não informado';
-      const perguntasTxt = r.answeredQuestions > 0 ? `• Perguntas: ${r.okQuestions}/${r.totalQuestions} (${formatPct(r.questionPct)})` : '';
-      const rampasTxt = `${r.okRamps}/${r.totalRamps} (${formatPct(r.rampPct)})`;
-      let acompTxt = '';
-      if (mode === 'cser') {
-        acompTxt = `• Acomp. Carro 1: ${formatSeconds(r.car.sec)} (${formatPct(r.car.pct)}${r.car.extraSec > 0 ? ` + ${formatPct(r.car.bonusPct)} de bônus` : ''})\n• Acomp. Moto 2: ${formatSeconds(r.moto.sec)} (${formatPct(r.moto.pct)}${r.moto.extraSec > 0 ? ` + ${formatPct(r.moto.bonusPct)} de bônus` : ''})`;
-      } else {
-        acompTxt = `• Acompanhamento: ${formatSeconds(r.pursuit.bestSec)} (${r.pursuit.usedIndex ? r.pursuit.usedIndex + 'ª tent.' : '—'} | +${formatPts(r.pursuit.bonusPts)} pts)`;
+    // INSCRITOS DO FORMS (CSV / PLANILHA)
+    function importFormsCSV(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          const text = String(ev.target.result || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+          const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+          // Desconta 1 linha do cabeçalho padrão do Google Forms
+          const count = lines.length > 1 ? lines.length - 1 : 0;
+          appState.formsCount = count;
+          appState.formsUpdatedAt = new Date().toLocaleString('pt-BR');
+          saveState();
+          renderAll();
+          showToast(`${count} inscrito(s) do Forms importado(s)!`);
+        } catch (err) {
+          showToast('Erro ao ler o arquivo CSV.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function updateFormsCountManual(val) {
+      const num = parseInt(val, 10);
+      appState.formsCount = isNaN(num) ? 0 : Math.max(0, num);
+      appState.formsUpdatedAt = new Date().toLocaleString('pt-BR');
+      saveState();
+    }
+
+    function clearFormsCount() {
+      appState.formsCount = 0;
+      appState.formsUpdatedAt = '';
+      saveState();
+      renderAll();
+      showToast('Contador de inscritos do Forms zerado!');
+    }
+
+    function updateFormsCsvUrl(val) {
+      appState.formsCsvUrl = String(val || '').trim();
+      saveState();
+    }
+
+    async function syncFormsFromUrl(silent = false) {
+      const url = (appState.formsCsvUrl || '').trim();
+      if (!url) {
+        if (!silent) showToast('Cole o link CSV da planilha do Google Forms primeiro.');
+        return;
       }
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}_t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = (await res.text()).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+        const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+        const count = lines.length > 1 ? lines.length - 1 : 0;
+        appState.formsCount = count;
+        appState.formsUpdatedAt = new Date().toLocaleString('pt-BR');
+        saveState();
+        renderAll();
+        if (!silent) showToast(`Sincronizado! ${count} inscrito(s) no Forms.`);
+      } catch (err) {
+        if (!silent) showToast('Não foi possível ler o link. Verifique se a planilha está publicada como CSV.');
+      }
+    }
+
+    function buildDiscordSummaryText(stu, mode, r) {
+      const displayName = formatStudentName(stu);
+      const studentLabel = stu.code ? `${displayName} (#${stu.code})` : displayName;
+      const statusTxt = r.approved ? 'APROVADO' : 'REPROVADO';
+      const evalLabel = getSelectedEvaluatorsLabel() || '—';
+      const dateNow = new Date().toLocaleString('pt-BR');
+      const perguntasTxt = r.answeredQuestions > 0
+        ? `• Perguntas: ${r.okQuestions}/${r.totalQuestions} (${formatPct(r.questionPct)})`
+        : '';
+      const rampasTxt = `${r.okRamps}/${r.totalRamps} (${formatPct(r.rampPct)})`;
+      const acompTxt = mode === 'cser'
+        ? `• Acomp. Carro: ${formatSeconds(r.car.sec)} (${formatPct(r.car.pct)}${r.car.extraSec > 0 ? ` + ${formatPct(r.car.bonusPct)} bônus` : ''})\n• Acomp. Moto: ${formatSeconds(r.moto.sec)} (${formatPct(r.moto.pct)}${r.moto.extraSec > 0 ? ` + ${formatPct(r.moto.bonusPct)} bônus` : ''})`
+        : `• Acompanhamento: ${formatSeconds(r.pursuit.bestSec)} (${r.pursuit.usedIndex ? r.pursuit.usedIndex + 'ª tent.' : '—'} | +${formatPts(r.pursuit.bonusPts)} pts)`;
       const percursosTxt = r.courses.map(c => `• ${c.name}: ${formatSeconds(mode === 'cser' ? c.usedSec : c.bestSec)} (${formatPct(c.pct)})`).join('\n');
 
       const tpl = (typeof appState.summaryTemplate === 'string' && appState.summaryTemplate.trim())
@@ -1815,7 +1849,8 @@
       container.innerHTML = `
         <section class="space-y-6">
           <h2 class="text-lg font-extrabold text-white uppercase tracking-wider">Visão Geral das Avaliações</h2>
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="tactical-panel rounded-2xl p-4"><div class="text-[11px] font-bold uppercase text-zinc-400">Inscritos (Forms)</div><div class="text-2xl font-extrabold font-mono text-sky-400 mt-1">${appState.formsCount || 0}</div>${appState.formsUpdatedAt ? `<div class="text-[10px] text-zinc-500 mt-0.5 truncate">Atualizado: ${escapeHtml(appState.formsUpdatedAt)}</div>` : ''}</div>
             <div class="tactical-panel rounded-2xl p-4"><div class="text-[11px] font-bold uppercase text-zinc-400">Total Avaliados</div><div class="text-2xl font-extrabold font-mono text-white mt-1">${total}</div></div>
             <div class="tactical-panel rounded-2xl p-4"><div class="text-[11px] font-bold uppercase text-zinc-400">Aprovados</div><div class="text-2xl font-extrabold font-mono text-green-400 mt-1">${approved} <span class="text-xs font-normal text-zinc-400">(${formatPct(rate)})</span></div></div>
             <div class="tactical-panel rounded-2xl p-4"><div class="text-[11px] font-bold uppercase text-zinc-400">Reprovados</div><div class="text-2xl font-extrabold font-mono text-red-400 mt-1">${failed}</div></div>
@@ -1927,6 +1962,41 @@
             <p class="text-[11px] text-zinc-400">Variáveis: <code class="text-tactical-accent">{aluno}</code>, <code class="text-tactical-accent">{nota}</code>, <code class="text-tactical-accent">{status}</code>, <code class="text-tactical-accent">{perguntas}</code>, <code class="text-tactical-accent">{rampas}</code>, <code class="text-tactical-accent">{acompanhamento}</code>, <code class="text-tactical-accent">{percursos}</code>, <code class="text-tactical-accent">{avaliador}</code>, <code class="text-tactical-accent">{data}</code></p>
             <textarea rows="8" oninput="updateSummaryTemplate(this.value)" class="w-full p-3 rounded-xl bg-tactical-bg border border-tactical-border text-xs font-mono text-white focus:outline-none focus:border-tactical-accent">${escapeHtml(appState.summaryTemplate)}</textarea>
           </div>
+
+          <div class="tactical-panel rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold uppercase text-white">Inscritos do Forms (Google Forms CSV)</h3>
+                <p class="text-[11px] text-zinc-400">Cole o link público <strong>.CSV</strong> da planilha do Google Forms para atualizar o número de inscritos automaticamente ao abrir o site.</p>
+              </div>
+              <button onclick="clearFormsCount()" class="px-3 py-1 rounded-lg bg-red-500/15 border border-red-500/40 text-xs font-bold text-red-400 hover:bg-red-500/25">Zerar Contador</button>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2 pt-1">
+              <input type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv"
+                value="${escapeHtml(appState.formsCsvUrl || '')}"
+                oninput="updateFormsCsvUrl(this.value)"
+                class="flex-1 h-10 px-3 rounded-xl bg-tactical-bg border border-tactical-border text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent" />
+              <button type="button" onclick="syncFormsFromUrl(false)"
+                class="h-10 px-4 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-xs font-bold transition whitespace-nowrap">
+                ↻ Sincronizar Agora
+              </button>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-end gap-3 pt-1">
+              <label class="cursor-pointer h-10 px-4 rounded-xl bg-tactical-accent hover:bg-tactical-accentHover text-black text-xs font-bold flex items-center justify-center transition whitespace-nowrap">
+                ⬆ Importar Respostas (.CSV)
+                <input type="file" accept=".csv,text/csv" onchange="importFormsCSV(event)" class="hidden" />
+              </label>
+              <div class="flex flex-col gap-1">
+                <label class="text-[10px] font-bold uppercase text-zinc-400">Ou ajuste manualmente</label>
+                <input type="number" min="0" value="${appState.formsCount || 0}" oninput="updateFormsCountManual(this.value)"
+                  class="h-10 w-28 px-3 rounded-xl bg-tactical-bg border border-tactical-border text-sm font-mono font-bold text-sky-400 text-center focus:outline-none focus:border-tactical-accent" />
+              </div>
+              <div class="text-xs text-zinc-400 pb-2">
+                Total atual na aba Início: <strong class="text-sky-400 font-mono">${appState.formsCount || 0}</strong> inscrito(s)
+                ${appState.formsUpdatedAt ? `<span class="text-zinc-500"> • Última atualização: ${escapeHtml(appState.formsUpdatedAt)}</span>` : ''}
+              </div>
+            </div>
+          </div>
         </section>`;
     }
 
@@ -2012,6 +2082,9 @@
 
     loadState();
     renderAll();
+    if (appState.formsCsvUrl) {
+      syncFormsFromUrl(true);
+    }
   </script>
 </body>
 </html>
