@@ -724,10 +724,12 @@
       } catch (e) {
         console.warn('Erro ao carregar localStorage:', e);
       }
-      // Sempre inicia na aba principal (Início / Visão Geral) e sem aluno aberto na tela
+      // Sempre inicia na aba principal (Início / Visão Geral), sem aluno e sem avaliador pré-selecionados
+      // Os alunos já preenchidos permanecem salvos no localStorage (chips de Alunos)
       appState.currentTab = 'home';
       appState.activeStudentId = null;
-      appState.students = [];
+      appState.evaluator = '';
+      appState.evaluatorId = '';
     }
 
     function saveState() {
