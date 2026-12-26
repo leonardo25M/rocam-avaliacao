@@ -109,10 +109,6 @@
           class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
           Histórico
         </button>
-        <button id="btn-sound-toggle" onclick="toggleSound()" title="Ativar/Desativar alerta sonoro"
-          class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-tactical-border bg-tactical-bg text-tactical-accent hover:bg-zinc-800 transition shrink-0 whitespace-nowrap">
-          🔊 ON
-        </button>
       </nav>
     </div>
 
@@ -125,7 +121,7 @@
   <!-- ===================================================================== -->
   <!-- BARRA DE MÚLTIPLOS ALUNOS & AÇÕES GLOBAIS                              -->
   <!-- ===================================================================== -->
-  <section class="border-b border-[#262b36] bg-[#12141a]">
+  <section id="student-controls-bar" class="border-b border-[#262b36] bg-[#12141a]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 space-y-4">
 
       <!-- Linha 1: Formulário de Adicionar Aluno -->
@@ -243,9 +239,15 @@
 
   <!-- Rodapé Discreto -->
   <footer class="border-t border-[#262b36] py-4 mt-4">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-zinc-500">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-zinc-500">
       <span>ROCAM — Sistema de Avaliação (Edital & CSER)</span>
-      <span>Atalho: <kbd class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-mono">Espaço</kbd> inicia/pausa o último cronômetro • Salvamento local ativo</span>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <span>Atalho: <kbd class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-mono">Espaço</kbd> inicia/pausa o último cronômetro • Salvamento local ativo</span>
+        <button id="btn-sound-toggle" onclick="toggleSound()" title="Ativar/Desativar alerta sonoro"
+          class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-tactical-border bg-tactical-bg text-tactical-accent hover:bg-zinc-800 transition shrink-0 whitespace-nowrap">
+          🔊 ON
+        </button>
+      </div>
     </div>
   </footer>
 
@@ -1820,6 +1822,16 @@
       const workspace = document.getElementById('workspace-sections');
       const noStudent = document.getElementById('no-student-state');
       const finalCard = document.getElementById('final-eval-card');
+      const controlsBar = document.getElementById('student-controls-bar');
+
+      // Exibe a barra de aluno/avaliador/controles apenas em Edital ROCAM e CSER ROCAM
+      if (controlsBar) {
+        if (appState.currentTab === 'edital' || appState.currentTab === 'cser') {
+          controlsBar.classList.remove('hidden');
+        } else {
+          controlsBar.classList.add('hidden');
+        }
+      }
 
       if (appState.currentTab === 'home') {
         noStudent.classList.add('hidden');
@@ -2152,16 +2164,6 @@
             <div>
               <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Visão Geral das Avaliações</h2>
               <p class="text-xs text-tactical-muted">Resumo automático de notas, aprovações, reprovações e médias do histórico salvo.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button onclick="switchTab('edital')"
-                class="px-3.5 py-2 rounded-xl bg-tactical-accent hover:bg-tactical-accentHover text-black text-xs font-bold transition whitespace-nowrap">
-                Iniciar Edital ROCAM
-              </button>
-              <button onclick="switchTab('cser')"
-                class="px-3.5 py-2 rounded-xl bg-tactical-panel hover:bg-zinc-800 border border-tactical-accent/40 text-tactical-accent text-xs font-bold transition whitespace-nowrap">
-                Iniciar CSER ROCAM
-              </button>
             </div>
           </div>
 
