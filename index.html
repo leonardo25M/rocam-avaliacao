@@ -720,9 +720,10 @@
       } catch (e) {
         console.warn('Erro ao carregar localStorage:', e);
       }
-      if (!appState.activeStudentId && appState.students.length > 0) {
-        appState.activeStudentId = appState.students[0].id;
-      }
+      // Sempre inicia na aba principal (Edital ROCAM) e sem aluno/informações abertas na tela
+      appState.currentTab = 'edital';
+      appState.activeStudentId = null;
+      appState.students = [];
     }
 
     function saveState() {
