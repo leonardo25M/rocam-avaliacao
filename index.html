@@ -111,7 +111,7 @@
         </button>
         <button id="tab-questions" onclick="switchTab('questions')"
           class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
-          Perguntas
+          Gerenciar Perguntas
         </button>
       </nav>
     </div>
@@ -1355,7 +1355,7 @@
       list.splice(idx, 1);
       saveState();
       renderAll();
-      showToast('Pergunta removida do banco padrão.');
+      showToast('Pergunta removida.');
     }
 
     function toggleQuestionModalType() {
@@ -1445,10 +1445,10 @@
 
       if (idx === -1) {
         appState.questionBank[mode].push(newQuestion);
-        showToast('Pergunta adicionada ao banco padrão!');
+        showToast('Pergunta adicionada!');
       } else {
         appState.questionBank[mode][idx] = newQuestion;
-        showToast('Pergunta atualizada no banco padrão!');
+        showToast('Pergunta atualizada!');
       }
 
       saveState();
@@ -2368,9 +2368,24 @@
 
       container.innerHTML = `
         <section class="space-y-4">
+          <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="text-xs text-amber-200 leading-relaxed">
+              <strong class="text-amber-400">Área de configuração (Banco Padrão):</strong> aqui você apenas cria, edita ou remove as perguntas que aparecerão para os novos alunos.
+              Para <strong>aplicar a prova e marcar Certa/Errada</strong>, acesse <strong class="text-white">Edital ROCAM</strong> ou <strong class="text-white">CSER ROCAM</strong>.
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="switchTab('edital')" class="px-2.5 py-1 rounded-lg bg-tactical-panel hover:bg-zinc-800 border border-tactical-border text-[11px] font-bold text-tactical-accent transition whitespace-nowrap">
+                Ir para Edital
+              </button>
+              <button onclick="switchTab('cser')" class="px-2.5 py-1 rounded-lg bg-tactical-panel hover:bg-zinc-800 border border-tactical-border text-[11px] font-bold text-tactical-accent transition whitespace-nowrap">
+                Ir para CSER
+              </button>
+            </div>
+          </div>
+
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 class="text-base sm:text-lg font-extrabold text-white uppercase tracking-wider">Gerenciar Perguntas (${mode === 'edital' ? 'Edital ROCAM' : 'CSER ROCAM'})</h2>
+              <h2 class="text-base sm:text-lg font-extrabold text-white uppercase tracking-wider">⚙ Banco de Perguntas (${mode === 'edital' ? 'Edital ROCAM' : 'CSER ROCAM'})</h2>
               <p class="text-xs text-tactical-muted">As alterações aqui valem para todos os novos alunos adicionados.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
