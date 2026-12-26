@@ -362,6 +362,32 @@
     </div>
   </div>
 
+  <!-- Modal de Lista de Inscritos (Edital / CSER) -->
+  <div id="inscritos-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-3xl tactical-panel rounded-2xl p-5 space-y-4 tactical-glow max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <h3 id="inscritos-modal-title" class="text-sm sm:text-base font-bold text-white uppercase tracking-wider">Inscritos</h3>
+        <button onclick="closeInscritosModal()" class="text-zinc-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2 shrink-0">
+        <input id="inscritos-search" type="text" placeholder="Filtrar por nome, passaporte, patente ou disponibilidade..."
+          oninput="renderInscritosModalList()"
+          class="flex-1 h-10 px-3 rounded-xl bg-tactical-bg border border-tactical-border text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent transition" />
+      </div>
+
+      <div id="inscritos-modal-body" class="overflow-y-auto flex-1 pr-1 space-y-2"></div>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-tactical-border shrink-0">
+        <span id="inscritos-modal-count" class="text-[11px] text-zinc-400">0 registro(s)</span>
+        <button onclick="closeInscritosModal()"
+          class="px-4 py-2 rounded-xl bg-tactical-bg hover:bg-zinc-800 border border-tactical-border text-xs font-semibold text-zinc-300 transition">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'rocam_eval_state_v3';
     const runningTimers = {};
@@ -460,7 +486,12 @@
       activeStudentId: null,
       formsCount: 0,
       formsUpdatedAt: '',
-      formsCsvUrl: ''
+      formsCsvUrl: '',
+      formsEntries: [],
+      formsCserCount: 0,
+      formsCserUpdatedAt: '',
+      formsCserCsvUrl: '',
+      formsCserEntries: []
     };
 
     // Web Audio API
@@ -543,56 +574,20 @@
       if (typeof appState.formsCsvUrl !== 'string') {
         appState.formsCsvUrl = '';
       }
-    }
-
-    function formatStudentName(stu) {
-      const prefix = stu.rank ? `${stu.rank} ` : '';
-      return `${prefix}${stu.name}`;
-    }
-
-    function formatEvaluatorLabel(name, idCode) {
-      const n = (name || '').trim();
-      const c = (idCode || '').trim();
-      if (n && c) return `${n} (${c})`;
-      return n || (c ? `(${c})` : '');
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            appState = Object.assign(appState, parsed);
-            if (!Array.isArray(appState.students)) appState.students = [];
-            if (!Array.isArray(appState.history)) appState.history = [];
-            if (!Array.isArray(appState.evaluators)) appState.evaluators = [];
-            if (typeof appState.evaluatorId !== 'string') appState.evaluatorId = '';
-            if (typeof appState.soundEnabled !== 'boolean') appState.soundEnabled = true;
-            if (appState.bonusPerMin === undefined || appState.bonusPerMin === null || isNaN(Number(appState.bonusPerMin))) {
-              appState.bonusPerMin = 5;
-            }
-            ensureBanks();
-            appState.students.forEach(ensureStudentQuestions);
-          }
-        }
-      } catch (e) {
-        console.warn('Erro ao carregar localStorage:', e);
+      if (!Array.isArray(appState.formsEntries)) {
+        appState.formsEntries = [];
       }
-      if (!Array.isArray(appState.students)) appState.students = [];
-      // Sempre abre na tela inicial limpa, mantendo alunos e histórico salvos
-      appState.currentTab = 'home';
-      appState.activeStudentId = null;
-      appState.evaluator = '';
-      appState.evaluatorId = '';
-      appState.selectedEvaluators = [''];
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {
-        console.warn('Erro ao salvar localStorage:', e);
+      if (typeof appState.formsCserCount !== 'number' || isNaN(appState.formsCserCount)) {
+        appState.formsCserCount = 0;
+      }
+      if (typeof appState.formsCserUpdatedAt !== 'string') {
+        appState.formsCserUpdatedAt = '';
+      }
+      if (typeof appState.formsCserCsvUrl !== 'string') {
+        appState.formsCserCsvUrl = '';
+      }
+      if (!Array.isArray(appState.formsCserEntries)) {
+        appState.formsCserEntries = [];
       }
     }
 
@@ -1314,21 +1309,91 @@
     }
 
     // INSCRITOS DO FORMS (CSV / PLANILHA)
-    function importFormsCSV(event) {
+    function parseCsvRows(csvText) {
+      const text = String(csvText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (ch === '"') {
+          if (inQuotes && text[i + 1] === '"') {
+            field += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          row.push(field.trim());
+          field = '';
+        } else if (ch === '\n' && !inQuotes) {
+          row.push(field.trim());
+          if (row.some(cell => cell !== '')) rows.push(row);
+          row = [];
+          field = '';
+        } else {
+          field += ch;
+        }
+      }
+      row.push(field.trim());
+      if (row.some(cell => cell !== '')) rows.push(row);
+      return rows;
+    }
+
+    function normalizeHeader(h) {
+      return String(h || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function parseFormsEntries(csvText) {
+      const rows = parseCsvRows(csvText);
+      if (rows.length <= 1) return [];
+      const headers = rows[0].map(normalizeHeader);
+
+      const findCol = (keywords) => headers.findIndex(h => keywords.some(k => h.includes(k)));
+      const nomeIdx = findCol(['nome completo', 'nome', 'char', 'personagem', 'candidato']);
+      const passaporteIdx = findCol(['passaporte', 'passport', 'id']);
+      const patenteIdx = findCol(['patente', 'cargo', 'graduacao', 'rank']);
+      const tempoIdx = findCol(['disponibilidade', 'dias e horarios', 'horarios para patrulhamento', 'patrulhamento e treinamentos', 'treinamentos semanais']);
+
+      return rows.slice(1).map(cols => ({
+        nome: nomeIdx >= 0 ? (cols[nomeIdx] || '—') : (cols[1] || '—'),
+        passaporte: passaporteIdx >= 0 ? (cols[passaporteIdx] || '—') : '—',
+        patente: patenteIdx >= 0 ? (cols[patenteIdx] || '—') : '—',
+        tempoCidade: tempoIdx >= 0 ? (cols[tempoIdx] || '—') : '—'
+      }));
+    }
+
+    function countCsvDataRows(csvText) {
+      const rows = parseCsvRows(csvText);
+      return Math.max(0, rows.length - 1);
+    }
+
+    function importFormsCSV(event, target = 'edital') {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function (ev) {
         try {
-          const text = String(ev.target.result || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-          const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
-          // Desconta 1 linha do cabeçalho padrão do Google Forms
-          const count = lines.length > 1 ? lines.length - 1 : 0;
-          appState.formsCount = count;
-          appState.formsUpdatedAt = new Date().toLocaleString('pt-BR');
+          const entries = parseFormsEntries(ev.target.result);
+          const count = entries.length;
+          const now = new Date().toLocaleString('pt-BR');
+          if (target === 'cser') {
+            appState.formsCserEntries = entries;
+            appState.formsCserCount = count;
+            appState.formsCserUpdatedAt = now;
+          } else {
+            appState.formsEntries = entries;
+            appState.formsCount = count;
+            appState.formsUpdatedAt = now;
+          }
           saveState();
           renderAll();
-          showToast(`${count} inscrito(s) do Forms importado(s)!`);
+          showToast(`${count} inscrito(s) do Forms (${target === 'cser' ? 'CSER' : 'Edital'}) importado(s)!`);
         } catch (err) {
           showToast('Erro ao ler o arquivo CSV.');
         } finally {
@@ -1338,499 +1403,161 @@
       reader.readAsText(file, 'UTF-8');
     }
 
-    function updateFormsCountManual(val) {
+    function updateFormsCountManual(val, target = 'edital') {
       const num = parseInt(val, 10);
-      appState.formsCount = isNaN(num) ? 0 : Math.max(0, num);
-      appState.formsUpdatedAt = new Date().toLocaleString('pt-BR');
+      const safe = isNaN(num) ? 0 : Math.max(0, num);
+      const now = new Date().toLocaleString('pt-BR');
+      if (target === 'cser') {
+        appState.formsCserCount = safe;
+        appState.formsCserUpdatedAt = now;
+      } else {
+        appState.formsCount = safe;
+        appState.formsUpdatedAt = now;
+      }
       saveState();
     }
 
-    function clearFormsCount() {
-      appState.formsCount = 0;
-      appState.formsUpdatedAt = '';
+    function clearFormsCount(target = 'edital') {
+      if (target === 'cser') {
+        appState.formsCserCount = 0;
+        appState.formsCserUpdatedAt = '';
+        appState.formsCserEntries = [];
+      } else {
+        appState.formsCount = 0;
+        appState.formsUpdatedAt = '';
+        appState.formsEntries = [];
+      }
       saveState();
       renderAll();
-      showToast('Contador de inscritos do Forms zerado!');
+      showToast(`Contador de inscritos (${target === 'cser' ? 'CSER' : 'Edital'}) zerado!`);
     }
 
-    function updateFormsCsvUrl(val) {
-      appState.formsCsvUrl = String(val || '').trim();
+    function updateFormsCsvUrl(val, target = 'edital') {
+      const clean = String(val || '').trim();
+      if (target === 'cser') appState.formsCserCsvUrl = clean;
+      else appState.formsCsvUrl = clean;
       saveState();
     }
 
-    async function syncFormsFromUrl(silent = false) {
-      const url = (appState.formsCsvUrl || '').trim();
+    async function syncFormsFromUrl(silent = false, target = 'edital') {
+      const isCser = target === 'cser';
+      const url = (isCser ? appState.formsCserCsvUrl : appState.formsCsvUrl || '').trim();
       if (!url) {
-        if (!silent) showToast('Cole o link CSV da planilha do Google Forms primeiro.');
+        if (!silent) showToast(`Cole o link CSV da planilha do Forms (${isCser ? 'CSER' : 'Edital'}) primeiro.`);
         return;
       }
       try {
         const sep = url.includes('?') ? '&' : '?';
         const res = await fetch(`${url}${sep}_t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const text = (await res.text()).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-        const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
-        const count = lines.length > 1 ? lines.length - 1 : 0;
-        appState.formsCount = count;
-        appState.formsUpdatedAt = new Date().toLocaleString('pt-BR');
+        const csvText = await res.text();
+        const entries = parseFormsEntries(csvText);
+        const count = entries.length;
+        const now = new Date().toLocaleString('pt-BR');
+        if (isCser) {
+          appState.formsCserEntries = entries;
+          appState.formsCserCount = count;
+          appState.formsCserUpdatedAt = now;
+        } else {
+          appState.formsEntries = entries;
+          appState.formsCount = count;
+          appState.formsUpdatedAt = now;
+        }
         saveState();
         renderAll();
-        if (!silent) showToast(`Sincronizado! ${count} inscrito(s) no Forms.`);
+        if (!silent) showToast(`Sincronizado (${isCser ? 'CSER' : 'Edital'})! ${count} inscrito(s).`);
       } catch (err) {
         if (!silent) showToast('Não foi possível ler o link. Verifique se a planilha está publicada como CSV.');
       }
     }
 
-    function buildDiscordSummaryText(stu, mode, r) {
-      const displayName = formatStudentName(stu);
-      const studentLabel = stu.code ? `${displayName} (#${stu.code})` : displayName;
-      const statusTxt = r.approved ? 'APROVADO' : 'REPROVADO';
-      const evalLabel = getSelectedEvaluatorsLabel() || '—';
-      const dateNow = new Date().toLocaleString('pt-BR');
-      const perguntasTxt = r.answeredQuestions > 0
-        ? `• Perguntas: ${r.okQuestions}/${r.totalQuestions} (${formatPct(r.questionPct)})`
-        : '';
-      const rampasTxt = `${r.okRamps}/${r.totalRamps} (${formatPct(r.rampPct)})`;
-      const acompTxt = mode === 'cser'
-        ? `• Acomp. Carro: ${formatSeconds(r.car.sec)} (${formatPct(r.car.pct)}${r.car.extraSec > 0 ? ` + ${formatPct(r.car.bonusPct)} bônus` : ''})\n• Acomp. Moto: ${formatSeconds(r.moto.sec)} (${formatPct(r.moto.pct)}${r.moto.extraSec > 0 ? ` + ${formatPct(r.moto.bonusPct)} bônus` : ''})`
-        : `• Acompanhamento: ${formatSeconds(r.pursuit.bestSec)} (${r.pursuit.usedIndex ? r.pursuit.usedIndex + 'ª tent.' : '—'} | +${formatPts(r.pursuit.bonusPts)} pts)`;
-      const percursosTxt = r.courses.map(c => `• ${c.name}: ${formatSeconds(mode === 'cser' ? c.usedSec : c.bestSec)} (${formatPct(c.pct)})`).join('\n');
+    let currentInscritosModalTarget = 'edital';
 
-      const tpl = (typeof appState.summaryTemplate === 'string' && appState.summaryTemplate.trim())
-        ? appState.summaryTemplate
-        : DEFAULT_SUMMARY_TEMPLATE;
-
-      return tpl
-        .replace(/\{aluno\}/g, studentLabel)
-        .replace(/\{nota\}/g, formatPct(r.finalScore))
-        .replace(/\{status\}/g, statusTxt)
-        .replace(/\{perguntas\}/g, perguntasTxt)
-        .replace(/\{rampas\}/g, rampasTxt)
-        .replace(/\{acompanhamento\}/g, acompTxt)
-        .replace(/\{percursos\}/g, percursosTxt)
-        .replace(/\{avaliador\}/g, evalLabel)
-        .replace(/\{data\}/g, dateNow)
-        .replace(/\n{3,}/g, '\n\n')
-        .trim();
-    }
-
-    function buildStyledDiscordSummaryText(stu, mode, r) {
-      const emojiStatus = r.approved ? '✅ **APROVADO**' : '❌ **REPROVADO**';
-      const displayName = formatStudentName(stu);
-      const studentLabel = stu.code ? `${displayName} (\`#${stu.code}\`)` : displayName;
-      const modeTitle = mode === 'edital' ? 'EDITAL ROCAM' : 'CSER ROCAM';
-      const lines = [
-        `## 🛡️ RESULTADO — ${modeTitle}`,
-        `> **Candidato:** ${studentLabel}`,
-        `> **Status:** ${emojiStatus}  |  **Nota Final:** \`${formatPct(r.finalScore)}\``,
-        `> **Data e Hora:** \`${new Date().toLocaleString('pt-BR')}\``,
-        `\`\`\``
-      ];
-      if (r.answeredQuestions > 0) lines.push(`📋 Perguntas: ${r.okQuestions}/${r.totalQuestions} (${formatPct(r.questionPct)})`);
-      lines.push(`🏍️ Rampas: ${r.okRamps}/${r.totalRamps} (${formatPct(r.rampPct)})`);
-      if (mode === 'cser') {
-        lines.push(`🚓 Acomp. Carro: ${formatSeconds(r.car.sec)} (${formatPct(r.car.pct)}${r.car.extraSec > 0 ? ` + ${formatPct(r.car.bonusPct)} bônus` : ''})`);
-        lines.push(`🏍️ Acomp. Moto:  ${formatSeconds(r.moto.sec)} (${formatPct(r.moto.pct)}${r.moto.extraSec > 0 ? ` + ${formatPct(r.moto.bonusPct)} bônus` : ''})`);
-        r.courses.forEach(c => lines.push(`⏱️ ${c.name}: ${formatSeconds(c.usedSec)} (${formatPct(c.pct)})`));
-      } else {
-        lines.push(`🚨 Acompanhamento: ${formatSeconds(r.pursuit.bestSec)} (${r.pursuit.usedIndex ? r.pursuit.usedIndex + 'ª tent.' : '—'} | +${formatPts(r.pursuit.bonusPts)} pts)`);
-        r.courses.forEach(c => lines.push(`⏱️ ${c.name}: ${formatSeconds(c.bestSec)} (${formatPct(c.pct)})`));
+    function openInscritosModal(target) {
+      currentInscritosModalTarget = target === 'cser' ? 'cser' : 'edital';
+      const titleEl = document.getElementById('inscritos-modal-title');
+      if (titleEl) {
+        titleEl.textContent = currentInscritosModalTarget === 'cser'
+          ? 'Inscritos — CSER ROCAM'
+          : 'Inscritos — Edital ROCAM';
       }
-      lines.push(`\`\`\``);
-      const evalLabel = getSelectedEvaluatorsLabel();
-      if (evalLabel) lines.push(`👮 **Avaliador(es):** ${evalLabel}`);
-      return lines.join('\n');
+      const searchEl = document.getElementById('inscritos-search');
+      if (searchEl) searchEl.value = '';
+      renderInscritosModalList();
+      const modal = document.getElementById('inscritos-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
     }
 
-    function saveToHistory() {
-      const stu = getActiveStudent();
-      if (!stu) return;
-      const mode = appState.currentTab;
-      if (mode !== 'edital' && mode !== 'cser') return;
-      const r = computeEvaluation(stu, mode);
-      appState.history.unshift({
-        id: 'hist_' + Date.now(),
-        date: new Date().toLocaleString('pt-BR'),
-        mode,
-        studentName: stu.name,
-        studentRank: stu.rank || '',
-        studentCode: stu.code || '',
-        evaluator: getSelectedEvaluatorsLabel(),
-        evaluatorId: '',
-        finalScore: r.finalScore,
-        minPct: appState.minPct,
-        approved: r.approved,
-        summary: buildDiscordSummaryText(stu, mode, r),
-        styledSummary: buildStyledDiscordSummaryText(stu, mode, r)
-      });
-      saveState();
-      showToast('Avaliação salva no Histórico!');
+    function closeInscritosModal() {
+      const modal = document.getElementById('inscritos-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
     }
 
-    function deleteHistoryItem(id) {
-      appState.history = appState.history.filter(h => h.id !== id);
-      saveState();
-      renderAll();
-    }
+    function renderInscritosModalList() {
+      const bodyEl = document.getElementById('inscritos-modal-body');
+      const countEl = document.getElementById('inscritos-modal-count');
+      const searchEl = document.getElementById('inscritos-search');
+      if (!bodyEl) return;
 
-    function copyTextToClipboard(text, successMsg) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); showToast(successMsg || 'Copiado!'); } catch (e) { showToast('Erro ao copiar.'); }
-      document.body.removeChild(ta);
-    }
+      const list = currentInscritosModalTarget === 'cser'
+        ? (appState.formsCserEntries || [])
+        : (appState.formsEntries || []);
+      const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
 
-    function copyDiscordSummary() {
-      const stu = getActiveStudent();
-      if (!stu || (appState.currentTab !== 'edital' && appState.currentTab !== 'cser')) return;
-      copyTextToClipboard(buildDiscordSummaryText(stu, appState.currentTab, computeEvaluation(stu, appState.currentTab)), 'Resumo simples copiado!');
-    }
-
-    function copyStyledDiscordSummary() {
-      const stu = getActiveStudent();
-      if (!stu || (appState.currentTab !== 'edital' && appState.currentTab !== 'cser')) return;
-      copyTextToClipboard(buildStyledDiscordSummaryText(stu, appState.currentTab, computeEvaluation(stu, appState.currentTab)), 'Resumo estilizado copiado!');
-    }
-
-    // CARD PNG
-    function downloadResultCardPNG() {
-      const stu = getActiveStudent();
-      if (!stu || (appState.currentTab !== 'edital' && appState.currentTab !== 'cser')) return;
-      const mode = appState.currentTab;
-      const r = computeEvaluation(stu, mode);
-      const canvas = document.createElement('canvas');
-      canvas.width = 1200; canvas.height = 675;
-      const ctx = canvas.getContext('2d');
-
-      const drawCard = (logoImg) => {
-        const bgGrad = ctx.createLinearGradient(0, 0, 1200, 675);
-        bgGrad.addColorStop(0, '#09090b'); bgGrad.addColorStop(1, '#161920');
-        ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, 1200, 675);
-        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.strokeRect(24, 24, 1152, 627);
-        if (logoImg) {
-          ctx.save(); ctx.beginPath(); ctx.arc(105, 105, 48, 0, Math.PI * 2); ctx.clip();
-          ctx.drawImage(logoImg, 57, 57, 96, 96); ctx.restore();
-        }
-        ctx.fillStyle = '#facc15'; ctx.font = 'bold 20px Inter, sans-serif';
-        ctx.fillText(`ROCAM — ${mode === 'edital' ? 'EDITAL ROCAM' : 'CSER ROCAM'}`, 175, 92);
-        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 40px Inter, sans-serif';
-        ctx.fillText(formatStudentName(stu), 175, 138);
-        ctx.fillStyle = '#a1a1aa'; ctx.font = '18px monospace';
-        ctx.fillText([stu.code ? `ID: #${stu.code}` : '', new Date().toLocaleString('pt-BR')].filter(Boolean).join(' • '), 175, 168);
-
-        ctx.fillStyle = '#111216'; ctx.fillRect(60, 230, 340, 220);
-        ctx.strokeStyle = '#262b36'; ctx.strokeRect(60, 230, 340, 220);
-        ctx.fillStyle = '#a1a1aa'; ctx.font = 'bold 16px Inter, sans-serif'; ctx.fillText('APROVEITAMENTO FINAL', 90, 275);
-        ctx.fillStyle = '#facc15'; ctx.font = 'bold 74px monospace'; ctx.fillText(formatPct(r.finalScore), 86, 360);
-        ctx.fillStyle = '#d4d4d8'; ctx.font = '16px monospace'; ctx.fillText(`Média: ${formatPct(r.baseAvg)} | Bônus: +${formatPts(r.bonusPts)}`, 90, 415);
-
-        ctx.save(); ctx.translate(940, 545); ctx.rotate(-0.08);
-        const stampColor = r.approved ? '#22c55e' : '#ef4444';
-        ctx.strokeStyle = stampColor; ctx.lineWidth = 6; ctx.strokeRect(-165, -42, 330, 84);
-        ctx.fillStyle = stampColor; ctx.font = 'bold 42px Inter, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(r.approved ? 'APROVADO' : 'REPROVADO', 0, 14); ctx.restore();
-
-        const evalLabel = getSelectedEvaluatorsLabel();
-        ctx.fillStyle = '#71717a'; ctx.font = '16px Inter, sans-serif';
-        ctx.fillText(evalLabel ? `Avaliador(es): ${evalLabel}` : 'Sistema Oficial de Avaliação ROCAM', 60, 610);
-
-        const link = document.createElement('a');
-        link.download = `rocam-${mode}-${stu.name.toLowerCase().replace(/[^a-z0-9]+/gi, '-')}.png`;
-        link.href = canvas.toDataURL('image/png');
-        document.body.appendChild(link); link.click(); document.body.removeChild(link);
-        showToast('Card PNG baixado com sucesso!');
-      };
-      const img = new Image(); img.crossOrigin = 'anonymous';
-      img.onload = () => drawCard(img); img.onerror = () => drawCard(null); img.src = 'image_ede1f7.jpg.png';
-    }
-
-    // RENDERIZAÇÃO PRINCIPAL
-    function renderAll() {
-      renderSoundToggle();
-      ['home', 'edital', 'cser', 'history', 'manage'].forEach(t => {
-        const btn = document.getElementById('tab-' + t);
-        if (!btn) return;
-        btn.className = appState.currentTab === t
-          ? 'flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-tactical-accent text-black transition'
-          : 'flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-zinc-400 hover:text-white transition';
+      const filtered = list.filter(item => {
+        if (!q) return true;
+        return String(item.nome || '').toLowerCase().includes(q)
+          || String(item.passaporte || '').toLowerCase().includes(q)
+          || String(item.patente || '').toLowerCase().includes(q)
+          || String(item.tempoCidade || '').toLowerCase().includes(q);
       });
 
-      const controlsBar = document.getElementById('student-controls-bar');
-      const showControls = appState.currentTab === 'edital' || appState.currentTab === 'cser';
-      if (controlsBar) controlsBar.classList.toggle('hidden', !showControls);
-
-      renderEvaluatorSelect();
-
-      const chipsEl = document.getElementById('students-chips');
-      if (chipsEl) {
-        chipsEl.innerHTML = appState.students.length === 0
-          ? '<span class="text-xs text-zinc-500 italic">Nenhum aluno adicionado</span>'
-          : appState.students.map(s => {
-              const active = s.id === appState.activeStudentId;
-              return `
-                <div onclick="selectStudent('${s.id}')"
-                  class="cursor-pointer flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold shrink-0 transition ${active ? 'bg-tactical-accent/15 border-tactical-accent text-tactical-accent' : 'bg-tactical-panel border-tactical-border text-zinc-300 hover:border-zinc-500'}">
-                  <span>${escapeHtml(formatStudentName(s))}${s.code ? ` <span class="opacity-60 font-mono">#${escapeHtml(s.code)}</span>` : ''}</span>
-                  <button onclick="removeStudent('${s.id}', event)" class="text-zinc-500 hover:text-red-400 font-bold leading-none">&times;</button>
-                </div>`;
-            }).join('');
+      if (countEl) {
+        countEl.textContent = `${filtered.length} de ${list.length} inscrito(s)`;
       }
 
-      const workspace = document.getElementById('workspace-sections');
-      const noStudent = document.getElementById('no-student-state');
-      const finalCard = document.getElementById('final-eval-card');
-
-      if (appState.currentTab === 'home') {
-        noStudent.classList.add('hidden'); finalCard.classList.add('hidden');
-        updateProgressBar(null, 'home');
-        renderHomeDashboard(workspace);
-        return;
-      }
-      if (appState.currentTab === 'history') {
-        noStudent.classList.add('hidden'); finalCard.classList.add('hidden');
-        updateProgressBar(null, 'history');
-        renderHistory(workspace);
-        return;
-      }
-      if (appState.currentTab === 'manage') {
-        noStudent.classList.add('hidden'); finalCard.classList.add('hidden');
-        updateProgressBar(null, 'manage');
-        renderManageTab(workspace);
+      if (list.length === 0) {
+        bodyEl.innerHTML = `<div class="p-8 text-center text-xs text-zinc-500 bg-tactical-bg rounded-xl border border-tactical-border">
+          Nenhum inscrito detalhado encontrado. Sincronize o link CSV ou importe o arquivo .CSV na aba <strong class="text-tactical-accent">Gerenciar</strong>.
+        </div>`;
         return;
       }
 
-      const stu = getActiveStudent();
-      if (!stu) {
-        noStudent.classList.remove('hidden'); workspace.innerHTML = ''; finalCard.classList.add('hidden');
-        updateProgressBar(null, null);
+      if (filtered.length === 0) {
+        bodyEl.innerHTML = `<div class="p-8 text-center text-xs text-zinc-500 bg-tactical-bg rounded-xl border border-tactical-border">
+          Nenhum inscrito corresponde ao filtro "${escapeHtml(q)}".
+        </div>`;
         return;
       }
 
-      noStudent.classList.add('hidden'); finalCard.classList.remove('hidden');
-      const mode = appState.currentTab;
-      ensureStudentQuestions(stu);
-      const r = computeEvaluation(stu, mode);
-      let html = '';
-
-      // 1. PERGUNTAS
-      const qList = stu[mode].questions || [];
-      html += `
-        <section class="tactical-panel rounded-2xl p-4 sm:p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white">
-                Perguntas — ${mode === 'edital' ? 'Edital' : 'CSER'} (${r.okQuestions}/${r.totalQuestions} • ${formatPct(r.questionPct)})
-              </h2>
-              ${r.answeredQuestions === 0 ? '<span class="text-[10px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-400">Opcional até marcar</span>' : ''}
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button onclick="showQuestionsGabarito=!showQuestionsGabarito; renderAll();"
-                class="px-2.5 py-1 rounded-lg bg-tactical-bg hover:bg-zinc-800 border border-tactical-border text-[11px] font-semibold text-zinc-300 transition">${showQuestionsGabarito ? 'Ocultar Gabarito' : 'Mostrar Gabarito'}</button>
-              <button onclick="markAllQuestions('${mode}', true)"
-                class="px-2.5 py-1 rounded-lg bg-green-500/15 hover:bg-green-500/25 border border-green-500/40 text-[11px] font-bold text-green-400 transition">Marcar Todas ✓</button>
-              <button onclick="markAllQuestions('${mode}', null)"
-                class="px-2.5 py-1 rounded-lg bg-tactical-bg hover:bg-zinc-800 border border-tactical-border text-[11px] font-semibold text-zinc-400 transition">Limpar</button>
-              <button onclick="showQuestionsSection=!showQuestionsSection; renderAll();"
-                class="px-2.5 py-1 rounded-lg bg-tactical-bg hover:bg-zinc-800 border border-tactical-border text-[11px] font-bold text-zinc-300 transition">${showQuestionsSection ? 'Recolher' : 'Expandir'}</button>
-            </div>
-          </div>`;
-      if (showQuestionsSection) {
-        html += `<div class="space-y-2.5 pt-1">` + qList.map((item, idx) => {
-          const isMultiple = (item.type || (Array.isArray(item.options) ? 'multiple' : 'written')) === 'multiple';
-          return `
-            <div class="p-3 rounded-xl bg-tactical-bg border border-tactical-border space-y-2">
-              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-                <div class="text-xs sm:text-sm font-semibold text-white leading-snug flex-1">
-                  <span class="text-tactical-accent font-mono mr-1.5">${idx + 1}.</span>${escapeHtml(item.q)}
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button onclick="setQuestionStatus('${mode}', ${idx}, true)"
-                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${item.status === true ? 'bg-green-500/20 border-green-500 text-green-400' : 'bg-tactical-panel border-tactical-border text-zinc-400 hover:text-white'}">✓ Certa</button>
-                  <button onclick="setQuestionStatus('${mode}', ${idx}, false)"
-                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${item.status === false ? 'bg-red-500/20 border-red-500 text-red-400' : 'bg-tactical-panel border-tactical-border text-zinc-400 hover:text-white'}">✗ Errada</button>
-                </div>
-              </div>
-              ${showQuestionsGabarito ? (
-                !isMultiple
-                  ? `<div class="text-[11px] text-green-300 bg-green-500/10 border border-green-500/25 rounded-lg px-2.5 py-1.5"><strong class="text-green-400">Gabarito:</strong> ${escapeHtml(item.answer)}</div>`
-                  : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">${(item.options || []).map((opt, oi) => {
-                      const isCorrect = oi === item.correct;
-                      return `<div class="text-[11px] px-2.5 py-1.5 rounded-lg border ${isCorrect ? 'bg-green-500/15 border-green-500/40 text-green-300 font-semibold' : 'bg-tactical-panel border-tactical-border text-zinc-400'}">
-                        <span class="font-mono font-bold mr-1">${['A','B','C','D'][oi]})</span>${escapeHtml(opt)}${isCorrect ? ' <span class="text-green-400 ml-1">✓</span>' : ''}
-                      </div>`;
-                    }).join('')}</div>`
-              ) : ''}
-            </div>`;
-        }).join('') + `</div>`;
-      }
-      html += `</section>`;
-
-      // 2. PERCURSOS
-      html += `<section class="space-y-3"><h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white">Percursos (${mode === 'edital' ? 'Edital' : 'CSER'})</h2><div class="grid grid-cols-1 md:grid-cols-2 gap-4">`;
-      stu[mode].courses.forEach((c, idx) => {
-        const cr = r.courses[idx];
-        const k1 = `${mode}_c${idx}_t1`, k2 = `${mode}_c${idx}_t2`;
-        html += `
-          <div class="tactical-panel rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-white truncate">${escapeHtml(c.name)}</h3>
-              <span class="text-[11px] text-zinc-400 font-mono">Média: <strong class="text-tactical-accent">${escapeHtml(c.avg)}</strong></span>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div class="p-2.5 rounded-xl bg-tactical-bg border border-tactical-border space-y-2 ${mode === 'edital' && cr.usedIndex === 1 ? 'selected-attempt' : ''} ${mode === 'cser' && cr.annulled1 ? 'annulled' : ''}">
-                <div class="flex justify-between text-[10px] font-bold uppercase text-zinc-400"><span>1ª Tentativa</span>${mode === 'cser' && cr.annulled1 ? '<span class="text-red-400">Anulada</span>' : (cr.usedIndex === 1 ? '<span class="text-tactical-accent">Valendo</span>' : '')}</div>
-                <input id="input-${k1}" type="text" placeholder="00:00" value="${escapeHtml(c.t1)}" oninput="onTimeInput('${k1}','${mode}.courses.${idx}.t1',this.value,this)"
-                  class="timer-input w-full px-2 py-1.5 rounded-lg bg-tactical-panel border border-tactical-border text-sm font-mono font-bold text-white text-center focus:outline-none focus:border-tactical-accent" />
-                <div class="flex gap-1">
-                  <button onclick="toggleTimer('${k1}','${mode}.courses.${idx}.t1')" class="flex-1 py-1 rounded-lg text-[11px] font-bold ${runningTimers[k1] ? 'bg-red-500/20 text-red-400 border border-red-500/40' : 'bg-tactical-accent/15 text-tactical-accent border border-tactical-accent/40'}">${runningTimers[k1] ? 'Pausar' : 'Iniciar'}</button>
-                  <button onclick="resetTimer('${k1}','${mode}.courses.${idx}.t1')" class="px-2 py-1 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white text-[11px]">↺</button>
-                </div>
-              </div>
-              <div class="p-2.5 rounded-xl bg-tactical-bg border border-tactical-border space-y-2 ${cr.usedIndex === 2 ? 'selected-attempt' : ''}">
-                <div class="flex justify-between text-[10px] font-bold uppercase text-zinc-400"><span>2ª Tentativa</span>${cr.usedIndex === 2 ? '<span class="text-tactical-accent">Valendo</span>' : ''}</div>
-                <input id="input-${k2}" type="text" placeholder="00:00" value="${escapeHtml(c.t2)}" oninput="onTimeInput('${k2}','${mode}.courses.${idx}.t2',this.value,this)"
-                  class="timer-input w-full px-2 py-1.5 rounded-lg bg-tactical-panel border border-tactical-border text-sm font-mono font-bold text-white text-center focus:outline-none focus:border-tactical-accent" />
-                <div class="flex gap-1">
-                  <button onclick="toggleTimer('${k2}','${mode}.courses.${idx}.t2')" class="flex-1 py-1 rounded-lg text-[11px] font-bold ${runningTimers[k2] ? 'bg-red-500/20 text-red-400 border border-red-500/40' : 'bg-tactical-accent/15 text-tactical-accent border border-tactical-accent/40'}">${runningTimers[k2] ? 'Pausar' : 'Iniciar'}</button>
-                  <button onclick="resetTimer('${k2}','${mode}.courses.${idx}.t2')" class="px-2 py-1 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white text-[11px]">↺</button>
-                </div>
-              </div>
-            </div>
-            <div class="text-right text-xs font-mono font-bold text-tactical-accent">Nota do Percurso: ${formatPct(cr.pct)}</div>
-          </div>`;
-      });
-      html += `</div></section>`;
-
-      // 3. RAMPAS
-      html += `<section class="tactical-panel rounded-2xl p-4 sm:p-5 space-y-3"><h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white">Rampas (${r.okRamps}/${r.totalRamps} — ${formatPct(r.rampPct)})</h2><div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">`;
-      stu[mode].ramps.forEach((rm, idx) => {
-        html += `
-          <div class="p-2.5 rounded-xl bg-tactical-bg border border-tactical-border flex flex-col gap-2">
-            <span class="text-xs font-semibold text-zinc-200 truncate">${escapeHtml(rm.name)}</span>
-            <div class="grid grid-cols-2 gap-1">
-              <button onclick="setRampStatus('${mode}', ${idx}, true)" class="py-1 rounded-lg text-[11px] font-bold border transition ${rm.status === true ? 'bg-green-500/20 border-green-500 text-green-400' : 'bg-tactical-panel border-tactical-border text-zinc-400 hover:text-white'}">✓</button>
-              <button onclick="setRampStatus('${mode}', ${idx}, false)" class="py-1 rounded-lg text-[11px] font-bold border transition ${rm.status === false ? 'bg-red-500/20 border-red-500 text-red-400' : 'bg-tactical-panel border-tactical-border text-zinc-400 hover:text-white'}">✗</button>
-            </div>
-          </div>`;
-      });
-      html += `</div></section>`;
-
-      // 4. ACOMPANHAMENTO
-      if (mode === 'edital') {
-        const pk1 = 'edital_p1', pk2 = 'edital_p2';
-        html += `
-          <section class="tactical-panel rounded-2xl p-4 sm:p-5 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white">Acompanhamento (Melhor Tempo)</h2>
-              <div class="flex items-center gap-2">
-                <label class="text-xs text-zinc-400">Mínimo:</label>
-                <input type="text" value="${escapeHtml(stu.edital.pursuit.min)}" oninput="onTimeInput('edital_pmin','edital.pursuit.min',this.value,this)"
-                  class="w-16 px-2 py-1 rounded-lg bg-tactical-bg border border-tactical-border text-xs font-mono text-tactical-accent text-center focus:outline-none focus:border-tactical-accent" />
-                <span class="text-xs font-bold text-green-400">+${formatPts(r.pursuit.bonusPts)} pts bônus</span>
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="p-3 rounded-xl bg-tactical-bg border border-tactical-border space-y-2 ${r.pursuit.usedIndex === 1 ? 'selected-attempt' : ''}">
-                <div class="flex justify-between text-[11px] font-bold uppercase text-zinc-400"><span>1ª Tentativa</span>${r.pursuit.usedIndex === 1 ? '<span class="text-tactical-accent">Melhor</span>' : ''}</div>
-                <input id="input-${pk1}" type="text" placeholder="00:00" value="${escapeHtml(stu.edital.pursuit.t1)}" oninput="onTimeInput('${pk1}','edital.pursuit.t1',this.value,this)"
-                  class="w-full px-2 py-1.5 rounded-lg bg-tactical-panel border border-tactical-border text-sm font-mono font-bold text-white text-center focus:outline-none focus:border-tactical-accent" />
-                <div class="flex gap-1">
-                  <button onclick="toggleTimer('${pk1}','edital.pursuit.t1')" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${runningTimers[pk1] ? 'bg-red-500/20 text-red-400 border border-red-500/40' : 'bg-tactical-accent/15 text-tactical-accent border border-tactical-accent/40'}">${runningTimers[pk1] ? 'Pausar' : 'Iniciar'}</button>
-                  <button onclick="resetTimer('${pk1}','edital.pursuit.t1')" class="px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white text-xs">↺</button>
-                </div>
-              </div>
-              <div class="p-3 rounded-xl bg-tactical-bg border border-tactical-border space-y-2 ${r.pursuit.usedIndex === 2 ? 'selected-attempt' : ''}">
-                <div class="flex justify-between text-[11px] font-bold uppercase text-zinc-400"><span>2ª Tentativa</span>${r.pursuit.usedIndex === 2 ? '<span class="text-tactical-accent">Melhor</span>' : ''}</div>
-                <input id="input-${pk2}" type="text" placeholder="00:00" value="${escapeHtml(stu.edital.pursuit.t2)}" oninput="onTimeInput('${pk2}','edital.pursuit.t2',this.value,this)"
-                  class="w-full px-2 py-1.5 rounded-lg bg-tactical-panel border border-tactical-border text-sm font-mono font-bold text-white text-center focus:outline-none focus:border-tactical-accent" />
-                <div class="flex gap-1">
-                  <button onclick="toggleTimer('${pk2}','edital.pursuit.t2')" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${runningTimers[pk2] ? 'bg-red-500/20 text-red-400 border border-red-500/40' : 'bg-tactical-accent/15 text-tactical-accent border border-tactical-accent/40'}">${runningTimers[pk2] ? 'Pausar' : 'Iniciar'}</button>
-                  <button onclick="resetTimer('${pk2}','edital.pursuit.t2')" class="px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white text-xs">↺</button>
-                </div>
-              </div>
-            </div>
-          </section>`;
-      } else {
-        const km = 'cser_moto', kc = 'cser_car';
-        html += `
-          <section class="tactical-panel rounded-2xl p-4 sm:p-5 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white">Acompanhamentos (Moto & Carro)</h2>
-              <div class="flex items-center gap-2">
-                <label class="text-xs text-zinc-400">Mínimo:</label>
-                <input type="text" value="${escapeHtml(stu.cser.pursuitMin)}" oninput="onTimeInput('cser_pmin','cser.pursuitMin',this.value,this)"
-                  class="w-16 px-2 py-1 rounded-lg bg-tactical-bg border border-tactical-border text-xs font-mono text-tactical-accent text-center focus:outline-none focus:border-tactical-accent" />
-                <span class="text-xs font-bold text-green-400">+${formatPts(r.bonusPts)} pts bônus</span>
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="p-3 rounded-xl bg-tactical-bg border border-tactical-border space-y-2">
-                <div class="flex justify-between text-xs font-bold text-zinc-300"><span>Moto</span><span class="text-tactical-accent font-mono">${formatPct(r.moto.finalPct)} (+${formatPct(r.moto.bonusPct)})</span></div>
-                <input id="input-${km}" type="text" placeholder="00:00" value="${escapeHtml(stu.cser.pursuitMoto)}" oninput="onTimeInput('${km}','cser.pursuitMoto',this.value,this)"
-                  class="w-full px-2 py-1.5 rounded-lg bg-tactical-panel border border-tactical-border text-sm font-mono font-bold text-white text-center focus:outline-none focus:border-tactical-accent" />
-                <div class="flex gap-1">
-                  <button onclick="toggleTimer('${km}','cser.pursuitMoto')" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${runningTimers[km] ? 'bg-red-500/20 text-red-400 border border-red-500/40' : 'bg-tactical-accent/15 text-tactical-accent border border-tactical-accent/40'}">${runningTimers[km] ? 'Pausar' : 'Iniciar'}</button>
-                  <button onclick="resetTimer('${km}','cser.pursuitMoto')" class="px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white text-xs">↺</button>
-                </div>
-              </div>
-              <div class="p-3 rounded-xl bg-tactical-bg border border-tactical-border space-y-2">
-                <div class="flex justify-between text-xs font-bold text-zinc-300"><span>Carro</span><span class="text-tactical-accent font-mono">${formatPct(r.car.finalPct)} (+${formatPct(r.car.bonusPct)})</span></div>
-                <input id="input-${kc}" type="text" placeholder="00:00" value="${escapeHtml(stu.cser.pursuitCar)}" oninput="onTimeInput('${kc}','cser.pursuitCar',this.value,this)"
-                  class="w-full px-2 py-1.5 rounded-lg bg-tactical-panel border border-tactical-border text-sm font-mono font-bold text-white text-center focus:outline-none focus:border-tactical-accent" />
-                <div class="flex gap-1">
-                  <button onclick="toggleTimer('${kc}','cser.pursuitCar')" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${runningTimers[kc] ? 'bg-red-500/20 text-red-400 border border-red-500/40' : 'bg-tactical-accent/15 text-tactical-accent border border-tactical-accent/40'}">${runningTimers[kc] ? 'Pausar' : 'Iniciar'}</button>
-                  <button onclick="resetTimer('${kc}','cser.pursuitCar')" class="px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white text-xs">↺</button>
-                </div>
-              </div>
-            </div>
-          </section>`;
-      }
-
-      workspace.innerHTML = html;
-      renderFinalEvalOnly();
-    }
-
-    function renderFinalEvalOnly() {
-      const stu = getActiveStudent();
-      const card = document.getElementById('final-eval-card');
-      if (!stu || (appState.currentTab !== 'edital' && appState.currentTab !== 'cser') || !card) return;
-      const r = computeEvaluation(stu, appState.currentTab);
-      updateProgressBar(stu, appState.currentTab);
-      const statusBadge = r.approved
-        ? '<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-green-500/20 text-green-400 border border-green-500/40">APROVADO</span>'
-        : '<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-red-500/20 text-red-400 border border-red-500/40">REPROVADO</span>';
-
-      card.innerHTML = `
-        <div class="space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 class="text-base sm:text-lg font-extrabold text-white">Avaliação Final — ${escapeHtml(formatStudentName(stu))}</h2>
-                ${statusBadge}
-                <span class="text-[11px] font-mono text-zinc-400 bg-tactical-bg px-2 py-0.5 rounded border border-tactical-border">Progresso: ${calcCompletionPct(stu, appState.currentTab)}%</span>
-              </div>
-              <p class="text-xs text-zinc-400">
-                Média Base: <strong class="text-white font-mono">${formatPct(r.baseAvg)}</strong> •
-                Bônus: <strong class="text-green-400 font-mono">+${formatPts(r.bonusPts)} pts</strong> •
-                Corte: <strong class="text-tactical-accent font-mono">${appState.minPct}%</strong> •
-                Data/Hora: <strong class="text-zinc-200 font-mono">${new Date().toLocaleString('pt-BR')}</strong>
-              </p>
-            </div>
-            <div class="text-left sm:text-right">
-              <div class="text-[10px] uppercase font-bold text-zinc-400">Nota Final</div>
-              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-tactical-accent">${formatPct(r.finalScore)}</div>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-tactical-border">
-            <button onclick="downloadResultCardPNG()" class="px-3.5 py-2 rounded-xl bg-tactical-accent/10 hover:bg-tactical-accent/20 border border-tactical-accent/30 text-xs font-bold text-tactical-accent transition whitespace-nowrap">Baixar Card PNG</button>
-            <button onclick="copyDiscordSummary()" class="px-3.5 py-2 rounded-xl bg-tactical-accent/10 hover:bg-tactical-accent/20 border border-tactical-accent/30 text-xs font-bold text-tactical-accent transition whitespace-nowrap">Copiar Resumo (Simples)</button>
-            <button onclick="copyStyledDiscordSummary()" class="px-3.5 py-2 rounded-xl bg-tactical-accent/20 hover:bg-tactical-accent/30 border border-tactical-accent/50 text-xs font-bold text-tactical-accent transition whitespace-nowrap">Copiar Discord (Estilizado)</button>
-            <button onclick="saveToHistory()" class="px-4 py-2 rounded-xl bg-tactical-accent hover:bg-tactical-accentHover text-black text-xs font-bold transition whitespace-nowrap">Salvar no Histórico</button>
-          </div>
+      bodyEl.innerHTML = `
+        <div class="overflow-x-auto rounded-xl border border-tactical-border bg-tactical-bg">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-tactical-panel text-zinc-400 uppercase text-[10px] tracking-wider border-b border-tactical-border">
+              <tr>
+                <th class="px-3 py-2.5 font-bold">Nome</th>
+                <th class="px-3 py-2.5 font-bold">Passaporte</th>
+                <th class="px-3 py-2.5 font-bold">Patente</th>
+                <th class="px-3 py-2.5 font-bold">Disponibilidade</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-tactical-border/60">
+              ${filtered.map(item => `
+                <tr class="hover:bg-zinc-900/60 transition">
+                  <td class="px-3 py-2.5 font-semibold text-white">${escapeHtml(item.nome)}</td>
+                  <td class="px-3 py-2.5 font-mono text-tactical-accent">${escapeHtml(item.passaporte)}</td>
+                  <td class="px-3 py-2.5 text-zinc-300">${escapeHtml(item.patente)}</td>
+                  <td class="px-3 py-2.5 text-zinc-300">${escapeHtml(item.tempoCidade)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
         </div>`;
     }
 
@@ -1848,9 +1575,9 @@
 
       container.innerHTML = `
         <section class="space-y-6">
-          <h2 class="text-lg font-extrabold text-white uppercase tracking-wider">Visão Geral das Avaliações</h2>
-          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
-            <div class="tactical-panel rounded-2xl p-4"><div class="text-[11px] font-bold uppercase text-zinc-400">Inscritos (Forms)</div><div class="text-2xl font-extrabold font-mono text-sky-400 mt-1">${appState.formsCount || 0}</div>${appState.formsUpdatedAt ? `<div class="text-[10px] text-zinc-500 mt-0.5 truncate">Atualizado: ${escapeHtml(appState.formsUpdatedAt)}</div>` : ''}</div>
+          <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
+            <div onclick="openInscritosModal('edital')" title="Clique para ver e filtrar os inscritos do Edital" class="cursor-pointer tactical-panel rounded-2xl p-4 hover:border-blue-400/60 transition"><div class="text-[11px] font-bold uppercase text-blue-400">Inscritos — Edital</div><div class="text-2xl font-extrabold font-mono text-blue-400 mt-1">${appState.formsCount || 0}</div>${appState.formsUpdatedAt ? `<div class="text-[10px] text-zinc-500 mt-0.5 truncate">Atual.: ${escapeHtml(appState.formsUpdatedAt)}</div>` : '<div class="text-[10px] text-zinc-500 mt-0.5">Clique para filtrar</div>'}</div>
+            <div onclick="openInscritosModal('cser')" title="Clique para ver e filtrar os inscritos do CSER" class="cursor-pointer tactical-panel rounded-2xl p-4 hover:border-purple-400/60 transition"><div class="text-[11px] font-bold uppercase text-purple-400">Inscritos — CSER</div><div class="text-2xl font-extrabold font-mono text-purple-400 mt-1">${appState.formsCserCount || 0}</div>${appState.formsCserUpdatedAt ? `<div class="text-[10px] text-zinc-500 mt-0.5 truncate">Atual.: ${escapeHtml(appState.formsCserUpdatedAt)}</div>` : '<div class="text-[10px] text-zinc-500 mt-0.5">Clique para filtrar</div>'}</div>
             <div class="tactical-panel rounded-2xl p-4"><div class="text-[11px] font-bold uppercase text-zinc-400">Total Avaliados</div><div class="text-2xl font-extrabold font-mono text-white mt-1">${total}</div></div>
             <div class="tactical-panel rounded-2xl p-4"><div class="text-[11px] font-bold uppercase text-zinc-400">Aprovados</div><div class="text-2xl font-extrabold font-mono text-green-400 mt-1">${approved} <span class="text-xs font-normal text-zinc-400">(${formatPct(rate)})</span></div></div>
             <div class="tactical-panel rounded-2xl p-4"><div class="text-[11px] font-bold uppercase text-zinc-400">Reprovados</div><div class="text-2xl font-extrabold font-mono text-red-400 mt-1">${failed}</div></div>
@@ -1966,34 +1693,69 @@
           <div class="tactical-panel rounded-2xl p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="text-sm font-extrabold uppercase text-white">Inscritos do Forms (Google Forms CSV)</h3>
-                <p class="text-[11px] text-zinc-400">Cole o link público <strong>.CSV</strong> da planilha do Google Forms para atualizar o número de inscritos automaticamente ao abrir o site.</p>
+                <h3 class="text-sm font-extrabold uppercase text-blue-400">Inscritos do Forms — Edital ROCAM</h3>
+                <p class="text-[11px] text-zinc-400">Cole o link público <strong>.CSV</strong> da planilha do Google Forms do <strong>Edital ROCAM</strong>.</p>
               </div>
-              <button onclick="clearFormsCount()" class="px-3 py-1 rounded-lg bg-red-500/15 border border-red-500/40 text-xs font-bold text-red-400 hover:bg-red-500/25">Zerar Contador</button>
+              <button onclick="clearFormsCount('edital')" class="px-3 py-1 rounded-lg bg-red-500/15 border border-red-500/40 text-xs font-bold text-red-400 hover:bg-red-500/25">Zerar Edital</button>
             </div>
             <div class="flex flex-col sm:flex-row gap-2 pt-1">
               <input type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv"
                 value="${escapeHtml(appState.formsCsvUrl || '')}"
-                oninput="updateFormsCsvUrl(this.value)"
-                class="flex-1 h-10 px-3 rounded-xl bg-tactical-bg border border-tactical-border text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-tactical-accent" />
-              <button type="button" onclick="syncFormsFromUrl(false)"
-                class="h-10 px-4 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-xs font-bold transition whitespace-nowrap">
-                ↻ Sincronizar Agora
+                oninput="updateFormsCsvUrl(this.value, 'edital')"
+                class="flex-1 h-10 px-3 rounded-xl bg-tactical-bg border border-tactical-border text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-blue-400" />
+              <button type="button" onclick="syncFormsFromUrl(false, 'edital')"
+                class="h-10 px-4 rounded-xl bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/40 text-blue-300 text-xs font-bold transition whitespace-nowrap">
+                ↻ Sincronizar Edital
               </button>
             </div>
             <div class="flex flex-col sm:flex-row sm:items-end gap-3 pt-1">
               <label class="cursor-pointer h-10 px-4 rounded-xl bg-tactical-accent hover:bg-tactical-accentHover text-black text-xs font-bold flex items-center justify-center transition whitespace-nowrap">
-                ⬆ Importar Respostas (.CSV)
-                <input type="file" accept=".csv,text/csv" onchange="importFormsCSV(event)" class="hidden" />
+                ⬆ Importar CSV (Edital)
+                <input type="file" accept=".csv,text/csv" onchange="importFormsCSV(event, 'edital')" class="hidden" />
               </label>
               <div class="flex flex-col gap-1">
-                <label class="text-[10px] font-bold uppercase text-zinc-400">Ou ajuste manualmente</label>
-                <input type="number" min="0" value="${appState.formsCount || 0}" oninput="updateFormsCountManual(this.value)"
-                  class="h-10 w-28 px-3 rounded-xl bg-tactical-bg border border-tactical-border text-sm font-mono font-bold text-sky-400 text-center focus:outline-none focus:border-tactical-accent" />
+                <label class="text-[10px] font-bold uppercase text-zinc-400">Manual (Edital)</label>
+                <input type="number" min="0" value="${appState.formsCount || 0}" oninput="updateFormsCountManual(this.value, 'edital')"
+                  class="h-10 w-28 px-3 rounded-xl bg-tactical-bg border border-tactical-border text-sm font-mono font-bold text-blue-400 text-center focus:outline-none focus:border-blue-400" />
               </div>
               <div class="text-xs text-zinc-400 pb-2">
-                Total atual na aba Início: <strong class="text-sky-400 font-mono">${appState.formsCount || 0}</strong> inscrito(s)
+                Total Edital na aba Início: <strong class="text-blue-400 font-mono">${appState.formsCount || 0}</strong> inscrito(s)
                 ${appState.formsUpdatedAt ? `<span class="text-zinc-500"> • Última atualização: ${escapeHtml(appState.formsUpdatedAt)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <div class="tactical-panel rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold uppercase text-purple-400">Inscritos do Forms — CSER ROCAM</h3>
+                <p class="text-[11px] text-zinc-400">Cole o link público <strong>.CSV</strong> da planilha do Google Forms do <strong>CSER ROCAM</strong>.</p>
+              </div>
+              <button onclick="clearFormsCount('cser')" class="px-3 py-1 rounded-lg bg-red-500/15 border border-red-500/40 text-xs font-bold text-red-400 hover:bg-red-500/25">Zerar CSER</button>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2 pt-1">
+              <input type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv"
+                value="${escapeHtml(appState.formsCserCsvUrl || '')}"
+                oninput="updateFormsCsvUrl(this.value, 'cser')"
+                class="flex-1 h-10 px-3 rounded-xl bg-tactical-bg border border-tactical-border text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-purple-400" />
+              <button type="button" onclick="syncFormsFromUrl(false, 'cser')"
+                class="h-10 px-4 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-300 text-xs font-bold transition whitespace-nowrap">
+                ↻ Sincronizar CSER
+              </button>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-end gap-3 pt-1">
+              <label class="cursor-pointer h-10 px-4 rounded-xl bg-tactical-accent hover:bg-tactical-accentHover text-black text-xs font-bold flex items-center justify-center transition whitespace-nowrap">
+                ⬆ Importar CSV (CSER)
+                <input type="file" accept=".csv,text/csv" onchange="importFormsCSV(event, 'cser')" class="hidden" />
+              </label>
+              <div class="flex flex-col gap-1">
+                <label class="text-[10px] font-bold uppercase text-zinc-400">Manual (CSER)</label>
+                <input type="number" min="0" value="${appState.formsCserCount || 0}" oninput="updateFormsCountManual(this.value, 'cser')"
+                  class="h-10 w-28 px-3 rounded-xl bg-tactical-bg border border-tactical-border text-sm font-mono font-bold text-purple-400 text-center focus:outline-none focus:border-purple-400" />
+              </div>
+              <div class="text-xs text-zinc-400 pb-2">
+                Total CSER na aba Início: <strong class="text-purple-400 font-mono">${appState.formsCserCount || 0}</strong> inscrito(s)
+                ${appState.formsCserUpdatedAt ? `<span class="text-zinc-500"> • Última atualização: ${escapeHtml(appState.formsCserUpdatedAt)}</span>` : ''}
               </div>
             </div>
           </div>
@@ -2080,10 +1842,393 @@
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            appState = Object.assign(appState, parsed);
+          }
+        }
+      } catch (e) {}
+      ensureBanks();
+      if (!Array.isArray(appState.students)) appState.students = [];
+      if (!Array.isArray(appState.history)) appState.history = [];
+      if (!Array.isArray(appState.evaluators)) appState.evaluators = [];
+      if (!Array.isArray(appState.selectedEvaluators) || appState.selectedEvaluators.length === 0) {
+        appState.selectedEvaluators = [appState.evaluator || ''];
+      }
+      appState.students.forEach(ensureStudentQuestions);
+    }
+
+    function formatStudentName(stu) {
+      if (!stu) return '';
+      return stu.rank ? `${stu.rank} ${stu.name}` : (stu.name || '');
+    }
+
+    function formatEvaluatorLabel(name, code) {
+      const n = String(name || '').trim();
+      const c = String(code || '').trim();
+      if (!n) return '';
+      return c ? `${n} (#${c})` : n;
+    }
+
+    function ensureStudentQuestions(stu) {
+      if (!stu) return;
+      ensureBanks();
+      ['edital', 'cser'].forEach(mode => {
+        if (!stu[mode]) stu[mode] = {};
+        if (!Array.isArray(stu[mode].questions) || stu[mode].questions.length === 0) {
+          stu[mode].questions = appState.questionBank[mode].map(q => ({
+            ...q,
+            options: Array.isArray(q.options) ? [...q.options] : undefined,
+            status: null
+          }));
+        }
+        if (!Array.isArray(stu[mode].courses) || stu[mode].courses.length === 0) {
+          stu[mode].courses = appState.courseBank[mode].map(c => ({ name: c.name, avg: c.avg, t1: '', t2: '' }));
+        }
+        if (!Array.isArray(stu[mode].ramps) || stu[mode].ramps.length === 0) {
+          stu[mode].ramps = appState.rampBank[mode].map(n => ({ name: n, status: null }));
+        }
+      });
+      if (!stu.edital.pursuit) stu.edital.pursuit = { min: '02:00', t1: '', t2: '' };
+      if (typeof stu.cser.pursuitMin !== 'string') stu.cser.pursuitMin = '03:00';
+      if (typeof stu.cser.pursuitMoto !== 'string') stu.cser.pursuitMoto = '';
+      if (typeof stu.cser.pursuitCar !== 'string') stu.cser.pursuitCar = '';
+    }
+
+    function createStudent(name, code, rank) {
+      ensureBanks();
+      const stu = {
+        id: 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: String(name || '').trim(),
+        code: String(code || '').trim(),
+        rank: String(rank || '').trim(),
+        edital: {
+          questions: [],
+          courses: appState.courseBank.edital.map(c => ({ name: c.name, avg: c.avg, t1: '', t2: '' })),
+          ramps: appState.rampBank.edital.map(n => ({ name: n, status: null })),
+          pursuit: { min: '02:00', t1: '', t2: '' }
+        },
+        cser: {
+          questions: [],
+          courses: appState.courseBank.cser.map(c => ({ name: c.name, avg: c.avg, t1: '', t2: '' })),
+          ramps: appState.rampBank.cser.map(n => ({ name: n, status: null })),
+          pursuitMin: '03:00',
+          pursuitMoto: '',
+          pursuitCar: ''
+        }
+      };
+      ensureStudentQuestions(stu);
+      return stu;
+    }
+
+    function copyTextToClipboard(text, successMsg = 'Copiado!') {
+      const ta = document.createElement('textarea');
+      ta.value = String(text || '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('Não foi possível copiar.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function buildDiscordSummaryText(stu, mode, r) {
+      const status = r.approved ? 'APROVADO' : 'REPROVADO';
+      const aluno = `${formatStudentName(stu)}${stu.code ? ` (#${stu.code})` : ''}`;
+      const perguntas = r.answeredQuestions > 0
+        ? `• Perguntas: ${r.okQuestions}/${r.totalQuestions} (${formatPct(r.questionPct)})`
+        : '• Perguntas: não avaliadas';
+      const rampas = `${r.okRamps}/${r.totalRamps} (${formatPct(r.rampPct)})`;
+      let acompanhamento = '';
+      if (mode === 'edital') {
+        acompanhamento = `• Acompanhamento: ${r.pursuit.bestSec > 0 ? formatSeconds(r.pursuit.bestSec) : '--:--'}${r.pursuit.extraSec > 0 ? ` (+${formatPts(r.bonusPts)} pts bônus)` : ''}`;
+      } else {
+        acompanhamento = `• Acomp. Moto: ${r.moto.sec > 0 ? formatSeconds(r.moto.sec) : '--:--'} (${formatPct(r.moto.finalPct)})\n• Acomp. Carro: ${r.car.sec > 0 ? formatSeconds(r.car.sec) : '--:--'} (${formatPct(r.car.finalPct)})`;
+      }
+      const percursos = r.courses.map(c => {
+        const used = mode === 'edital' ? c.bestSec : c.usedSec;
+        return `• ${c.name}: ${used > 0 ? formatSeconds(used) : '--:--'} (${formatPct(c.pct)})`;
+      }).join('\n');
+      const avaliador = getSelectedEvaluatorsLabel() || 'Não informado';
+      const data = new Date().toLocaleString('pt-BR');
+      const tpl = (typeof appState.summaryTemplate === 'string' && appState.summaryTemplate.trim())
+        ? appState.summaryTemplate
+        : DEFAULT_SUMMARY_TEMPLATE;
+
+      return tpl
+        .replace(/\{aluno\}/g, aluno)
+        .replace(/\{nota\}/g, formatPct(r.finalScore))
+        .replace(/\{status\}/g, status)
+        .replace(/\{perguntas\}/g, perguntas)
+        .replace(/\{rampas\}/g, rampas)
+        .replace(/\{acompanhamento\}/g, acompanhamento)
+        .replace(/\{percursos\}/g, percursos)
+        .replace(/\{avaliador\}/g, avaliador)
+        .replace(/\{data\}/g, data);
+    }
+
+    function saveToHistory(mode) {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      const r = computeEvaluation(stu, mode);
+      const summary = buildDiscordSummaryText(stu, mode, r);
+      const entry = {
+        id: 'his_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        mode,
+        studentName: stu.name,
+        studentRank: stu.rank || '',
+        studentCode: stu.code || '',
+        evaluator: getSelectedEvaluatorsLabel(),
+        finalScore: r.finalScore,
+        approved: r.approved,
+        date: new Date().toLocaleString('pt-BR'),
+        summary,
+        styledSummary: '```txt\n' + summary + '\n```'
+      };
+      if (!Array.isArray(appState.history)) appState.history = [];
+      appState.history.unshift(entry);
+      saveState();
+      showToast('Avaliação salva no Histórico!');
+    }
+
+    function deleteHistoryItem(id) {
+      appState.history = (appState.history || []).filter(x => x.id !== id);
+      saveState();
+      renderAll();
+      showToast('Registro excluído do Histórico.');
+    }
+
+    function renderStudentChips() {
+      const wrap = document.getElementById('students-chips');
+      if (!wrap) return;
+      if (!appState.students.length) {
+        wrap.innerHTML = '<span class="text-xs text-zinc-500 italic">Nenhum aluno adicionado</span>';
+        return;
+      }
+      wrap.innerHTML = appState.students.map(s => {
+        const active = s.id === appState.activeStudentId;
+        return `
+          <div onclick="selectStudent('${s.id}')"
+            class="cursor-pointer flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border transition shrink-0 ${active ? 'bg-tactical-accent text-black border-tactical-accent' : 'bg-[#0f1115] text-zinc-300 border-[#262b36] hover:border-zinc-500'}">
+            <span>${escapeHtml(formatStudentName(s))}${s.code ? ` #${escapeHtml(s.code)}` : ''}</span>
+            <button type="button" onclick="removeStudent('${s.id}', event)" class="leading-none opacity-70 hover:opacity-100">&times;</button>
+          </div>`;
+      }).join('');
+    }
+
+    function renderTimerRow(label, key, path, val, highlight) {
+      const running = !!runningTimers[key];
+      return `
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-tactical-bg border ${highlight ? 'selected-attempt' : 'border-tactical-border'}">
+          <span class="text-[11px] font-bold text-zinc-400 w-16 shrink-0">${escapeHtml(label)}</span>
+          <input id="input-${key}" type="text" placeholder="00:00" value="${escapeHtml(val || '')}"
+            oninput="onTimeInput('${key}','${path}',this.value,this)"
+            class="timer-input flex-1 h-9 px-2.5 rounded-lg bg-[#0a0c10] border border-tactical-border text-sm font-mono font-bold text-white text-center focus:outline-none focus:border-tactical-accent" />
+          <button type="button" onclick="toggleTimer('${key}','${path}')"
+            class="h-9 px-3 rounded-lg text-xs font-bold transition ${running ? 'bg-red-500/20 border border-red-500/40 text-red-400' : 'bg-tactical-accent/15 border border-tactical-accent/40 text-tactical-accent'}">
+            ${running ? '⏸' : '▶'}
+          </button>
+          <button type="button" onclick="resetTimer('${key}','${path}')"
+            class="h-9 px-2.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs text-zinc-300 hover:text-white">
+            ↺
+          </button>
+        </div>`;
+    }
+
+    function renderQuestionsSection(stu, mode) {
+      const qs = stu[mode].questions || [];
+      return `
+        <section class="tactical-panel rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold uppercase text-white">Perguntas (${mode.toUpperCase()} — ${qs.length})</h3>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="showQuestionsGabarito=!showQuestionsGabarito; renderAll();" class="px-2.5 py-1 rounded-lg bg-tactical-bg border border-tactical-border text-[11px] font-semibold text-zinc-300">${showQuestionsGabarito ? 'Ocultar Gabarito' : 'Mostrar Gabarito'}</button>
+              <button type="button" onclick="markAllQuestions('${mode}', true)" class="px-2.5 py-1 rounded-lg bg-green-500/15 border border-green-500/40 text-[11px] font-bold text-green-400">Todas Certas</button>
+              <button type="button" onclick="markAllQuestions('${mode}', false)" class="px-2.5 py-1 rounded-lg bg-red-500/15 border border-red-500/40 text-[11px] font-bold text-red-400">Todas Erradas</button>
+              <button type="button" onclick="showQuestionsSection=!showQuestionsSection; renderAll();" class="px-2.5 py-1 rounded-lg bg-tactical-bg border border-tactical-border text-[11px] text-zinc-300">${showQuestionsSection ? 'Recolher' : 'Expandir'}</button>
+            </div>
+          </div>
+          ${!showQuestionsSection ? '' : `<div class="space-y-2">${qs.map((q, idx) => {
+            const isMultiple = (q.type || (Array.isArray(q.options) ? 'multiple' : 'written')) === 'multiple';
+            const gabarito = !showQuestionsGabarito ? '' : (!isMultiple
+              ? `<div class="text-[11px] text-green-300 bg-green-500/10 border border-green-500/20 rounded-lg px-2.5 py-1.5">${escapeHtml(q.answer || '')}</div>`
+              : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1">${(q.options || []).map((opt, oi) => {
+                  const ok = oi === Number(q.correct);
+                  return `<div class="text-[11px] px-2 py-1 rounded border ${ok ? 'bg-green-500/15 border-green-500/40 text-green-300 font-semibold' : 'bg-tactical-panel border-tactical-border text-zinc-400'}">${['A','B','C','D'][oi]}) ${escapeHtml(opt)}</div>`;
+                }).join('')}</div>`);
+            return `
+              <div class="p-3 rounded-xl bg-tactical-bg border border-tactical-border space-y-2">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div class="text-xs font-semibold text-white"><span class="font-mono text-tactical-accent mr-1.5">${idx + 1}.</span>${escapeHtml(q.q)}</div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="setQuestionStatus('${mode}', ${idx}, true)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${q.status === true ? 'bg-green-500 text-black border-green-400' : 'bg-tactical-panel text-zinc-400 border-tactical-border'}">✓ Certa</button>
+                    <button type="button" onclick="setQuestionStatus('${mode}', ${idx}, false)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${q.status === false ? 'bg-red-500 text-white border-red-400' : 'bg-tactical-panel text-zinc-400 border-tactical-border'}">✗ Errada</button>
+                  </div>
+                </div>
+                ${gabarito}
+              </div>`;
+          }).join('')}</div>`}
+        </section>`;
+    }
+
+    function renderWorkspaceEvaluation(container, stu, mode) {
+      const r = computeEvaluation(stu, mode);
+      const coursesHtml = stu[mode].courses.map((c, idx) => {
+        const cr = r.courses[idx];
+        return `
+          <div class="p-4 rounded-xl bg-tactical-bg border border-tactical-border space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-extrabold text-white">${escapeHtml(c.name)} <span class="text-[11px] font-mono text-zinc-400 ml-1">Média: ${escapeHtml(c.avg)}</span></div>
+              <span class="text-xs font-mono font-bold text-tactical-accent">${formatPct(cr.pct)}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${renderTimerRow('Tent. 1', `${mode}_c_${idx}_t1`, `${mode}.courses.${idx}.t1`, c.t1, cr.usedIndex === 1)}
+              ${renderTimerRow('Tent. 2', `${mode}_c_${idx}_t2`, `${mode}.courses.${idx}.t2`, c.t2, cr.usedIndex === 2)}
+            </div>
+          </div>`;
+      }).join('');
+
+      const rampsHtml = stu[mode].ramps.map((rm, idx) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-tactical-bg border border-tactical-border">
+          <span class="text-xs font-semibold text-white truncate">${escapeHtml(rm.name)}</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="setRampStatus('${mode}', ${idx}, true)" class="px-2 py-1 rounded-lg text-[11px] font-bold border ${rm.status === true ? 'bg-green-500 text-black border-green-400' : 'bg-tactical-panel text-zinc-400 border-tactical-border'}">✓</button>
+            <button type="button" onclick="setRampStatus('${mode}', ${idx}, false)" class="px-2 py-1 rounded-lg text-[11px] font-bold border ${rm.status === false ? 'bg-red-500 text-white border-red-400' : 'bg-tactical-panel text-zinc-400 border-tactical-border'}">✗</button>
+          </div>
+        </div>`).join('');
+
+      const pursuitHtml = mode === 'edital'
+        ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${renderTimerRow('Tent. 1', 'edital_p_t1', 'edital.pursuit.t1', stu.edital.pursuit.t1, r.pursuit.usedIndex === 1)}
+            ${renderTimerRow('Tent. 2', 'edital_p_t2', 'edital.pursuit.t2', stu.edital.pursuit.t2, r.pursuit.usedIndex === 2)}
+          </div>`
+        : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${renderTimerRow('Moto', 'cser_p_moto', 'cser.pursuitMoto', stu.cser.pursuitMoto, false)}
+            ${renderTimerRow('Carro', 'cser_p_car', 'cser.pursuitCar', stu.cser.pursuitCar, false)}
+          </div>`;
+
+      container.innerHTML = `
+        ${renderQuestionsSection(stu, mode)}
+        <section class="tactical-panel rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-extrabold uppercase text-white">Percursos</h3>
+          <div class="space-y-3">${coursesHtml}</div>
+        </section>
+        <section class="tactical-panel rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold uppercase text-white">Rampas (${r.okRamps}/${r.totalRamps})</h3>
+            <span class="text-xs font-mono font-bold text-tactical-accent">${formatPct(r.rampPct)}</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">${rampsHtml}</div>
+        </section>
+        <section class="tactical-panel rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-extrabold uppercase text-white">Acompanhamento</h3>
+          ${pursuitHtml}
+        </section>`;
+    }
+
+    function renderFinalEvalOnly() {
+      const card = document.getElementById('final-eval-card');
+      const stu = getActiveStudent();
+      const mode = appState.currentTab;
+      if (!card || !stu || (mode !== 'edital' && mode !== 'cser')) return;
+      const r = computeEvaluation(stu, mode);
+      const summary = buildDiscordSummaryText(stu, mode, r);
+      updateProgressBar(stu, mode);
+      card.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-extrabold text-white">${escapeHtml(formatStudentName(stu))}</h3>
+              <p class="text-xs text-zinc-400">Nota de corte: ${appState.minPct}% • Bônus: +${appState.bonusPerMin} pts/min</p>
+            </div>
+            <div class="text-right">
+              <div class="text-3xl font-extrabold font-mono ${r.approved ? 'text-green-400' : 'text-red-400'}">${formatPct(r.finalScore)}</div>
+              <div class="text-xs font-bold uppercase ${r.approved ? 'text-green-400' : 'text-red-400'}">${r.approved ? 'APROVADO' : 'REPROVADO'}</div>
+            </div>
+          </div>
+          <pre class="text-xs text-zinc-300 font-mono bg-tactical-bg p-3 rounded-xl border border-tactical-border whitespace-pre-wrap break-words">${escapeHtml(summary)}</pre>
+          <div class="flex flex-wrap gap-2 justify-end">
+            <button type="button" onclick="saveToHistory('${mode}')" class="px-4 py-2 rounded-xl bg-tactical-accent hover:bg-tactical-accentHover text-black text-xs font-bold transition">Salvar no Histórico</button>
+            <button type="button" onclick="copyTextToClipboard(buildDiscordSummaryText(getActiveStudent(),'${mode}',computeEvaluation(getActiveStudent(),'${mode}')),'Resumo copiado!')" class="px-4 py-2 rounded-xl bg-tactical-bg hover:bg-zinc-800 border border-tactical-accent/40 text-tactical-accent text-xs font-bold transition">Copiar Simples</button>
+          </div>
+        </div>`;
+    }
+
+    function renderAll() {
+      const tab = appState.currentTab || 'home';
+      ['home', 'edital', 'cser', 'history', 'manage'].forEach(t => {
+        const btn = document.getElementById('tab-' + t);
+        if (!btn) return;
+        btn.className = t === tab
+          ? 'flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-tactical-accent text-black'
+          : 'flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-zinc-400 hover:text-white';
+      });
+
+      const bar = document.getElementById('student-controls-bar');
+      const noStudent = document.getElementById('no-student-state');
+      const workspace = document.getElementById('workspace-sections');
+      const finalCard = document.getElementById('final-eval-card');
+
+      renderSoundToggle();
+      renderEvaluatorSelect();
+      renderStudentChips();
+
+      const isEvalTab = tab === 'edital' || tab === 'cser';
+      if (bar) bar.classList.toggle('hidden', !isEvalTab);
+
+      if (tab === 'home') {
+        if (noStudent) noStudent.classList.add('hidden');
+        if (finalCard) finalCard.classList.add('hidden');
+        if (workspace) renderHomeDashboard(workspace);
+        updateProgressBar(null, tab);
+      } else if (tab === 'history') {
+        if (noStudent) noStudent.classList.add('hidden');
+        if (finalCard) finalCard.classList.add('hidden');
+        if (workspace) renderHistory(workspace);
+        updateProgressBar(null, tab);
+      } else if (tab === 'manage') {
+        if (noStudent) noStudent.classList.add('hidden');
+        if (finalCard) finalCard.classList.add('hidden');
+        if (workspace) renderManageTab(workspace);
+        updateProgressBar(null, tab);
+      } else {
+        const stu = getActiveStudent();
+        if (!stu) {
+          if (noStudent) noStudent.classList.remove('hidden');
+          if (workspace) workspace.innerHTML = '';
+          if (finalCard) finalCard.classList.add('hidden');
+          updateProgressBar(null, tab);
+        } else {
+          if (noStudent) noStudent.classList.add('hidden');
+          if (finalCard) finalCard.classList.remove('hidden');
+          if (workspace) renderWorkspaceEvaluation(workspace, stu, tab);
+          renderFinalEvalOnly();
+        }
+      }
+    }
+
     loadState();
     renderAll();
     if (appState.formsCsvUrl) {
-      syncFormsFromUrl(true);
+      syncFormsFromUrl(true, 'edital');
+    }
+    if (appState.formsCserCsvUrl) {
+      syncFormsFromUrl(true, 'cser');
     }
   </script>
 </body>
